@@ -89,7 +89,7 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
   - STRANDEN har fått två tidvattenpölar.
   - Turbostaden: båda kan köra ned i floden. Floden är snabbare än vägen (hajen 15 %, svävaren 10 %), en genväg över och längs stan. Vanliga bilar stoppas som förut.
 - Gäller även motståndare som kör dessa bilar.
-- Test: `tests/test_water.py`, bilder: `tests/render_water_cars.py`.
+- Test: `tests/test_water.py`, bilder: `tests/render_cars_closeup.py`.
 
 ## v16.12 – Målport på minikartan, alltid senaste versionen (2026-10-21)
 - Minikartan: flaggan ersatt av en målport – rutig banderoll mellan två vita stolpar, tvärs över banan precis på mållinjen. Ritas ovanpå motståndarnas prickar men under spelarens.
