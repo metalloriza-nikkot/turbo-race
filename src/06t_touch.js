@@ -42,7 +42,7 @@ function buildTouchPad() {
   const el = document.createElement('div'); el.id = 'tpad'; document.body.appendChild(el); TPAD = el;
   // in = i vilka lägen knappen syns: race (lopp), school (körskolan), city (stadskörning), cityx (stad men inte körning), gift (present)
   el.innerHTML = `
-    <div class="tb steer" id="t-steer" data-in="race school city"><span class="l">◀</span><span class="r">▶</span></div>
+    <div class="tb steer" id="t-steer" data-in="race school city"><span class="l">◀</span><b class="knob"></b><span class="r">▶</span></div>
     <button class="tb big" id="t-gas" data-in="race school city">GAS</button>
     <button class="tb" id="t-brake" data-in="race school city">BROMS</button>
     <button class="tb" id="t-item" data-in="race school"><canvas width="96" height="96"></canvas></button>
@@ -54,14 +54,30 @@ function buildTouchPad() {
     <button class="tb sm" id="t-home" data-in="city cityx">🏠</button>`;
   const hold = (id, on, off) => { const b = el.querySelector(id); b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) { } b.classList.add('on'); on(); }); const up = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); off(); }; b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('lostpointercapture', up); };
   const tap = (id, fn) => hold(id, fn, () => { });
-  // styrning: en bred yta – vänster halva svänger vänster, höger halva höger; man kan dra tummen fram och tillbaka
-  const st = el.querySelector('#t-steer');
-  const steerAt = e => { const r = st.getBoundingClientRect(), d = e.clientX < r.left + r.width / 2 ? -1 : 1; TOUCH.steer = d; keys.ArrowLeft = d < 0; keys.ArrowRight = d > 0; st.dataset.dir = d < 0 ? 'l' : 'r'; };
-  const steerOff = () => { TOUCH.steer = 0; keys.ArrowLeft = keys.ArrowRight = false; st.dataset.dir = ''; };
-  st.addEventListener('pointerdown', e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (_) { } steerAt(e); });
-  st.addEventListener('pointermove', e => { if (TOUCH.steer) steerAt(e); });
+  // styrning: steglös. Fingrets plats på ytan avgör hur mycket bilen svänger – mitten = rakt fram,
+  // vid pilarna (och utanför) = fullt. Dra tummen fram och tillbaka för att finjustera.
+  const st = el.querySelector('#t-steer'), knob = st.querySelector('.knob'); let stAct = false;
+  const steerAt = e => {
+    const r = st.getBoundingClientRect(), half = r.width / 2 - 34, t = (e.clientX - (r.left + r.width / 2)) / half, a = Math.abs(t);
+    const s = a < STEER_DEAD ? 0 : Math.sign(t) * Math.min(1, (a - STEER_DEAD) / (STEER_FULL - STEER_DEAD));
+    TOUCH.steer = s; keys.ArrowLeft = s < 0; keys.ArrowRight = s > 0; st.dataset.dir = s < 0 ? 'l' : s > 0 ? 'r' : '';
+    knob.style.transform = `translateX(${Math.max(-1, Math.min(1, t)) * half}px)`; st.classList.add('act');
+  };
+  const steerOff = () => { stAct = false; TOUCH.steer = 0; keys.ArrowLeft = keys.ArrowRight = false; st.dataset.dir = ''; st.classList.remove('act'); knob.style.transform = ''; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (_) { } stAct = true; steerAt(e); });
+  st.addEventListener('pointermove', e => { if (stAct) steerAt(e); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, steerOff);
-  hold('#t-gas', () => { keys.ArrowUp = true; }, () => { keys.ArrowUp = false; });
+  // GAS: håll tummen på gasen och dra den till ⚡ (superturbo så länge tummen är där), SAK eller HOPP – gasen släpps inte
+  const gas = el.querySelector('#t-gas'); let over = null;
+  const slideOff = () => { if (!over) return; over.classList.remove('on'); if (over.id === 't-turbo') sendKey('ShiftLeft', false); over = null; };
+  hold('#t-gas', () => { keys.ArrowUp = true; }, () => { keys.ArrowUp = false; slideOff(); });
+  gas.addEventListener('pointermove', e => {
+    if (!gas.classList.contains('on')) return;
+    const hit = document.elementFromPoint(e.clientX, e.clientY), b = hit && hit.closest ? hit.closest('#t-turbo, #t-item, #t-hop') : null;
+    if (b === over) return; slideOff(); if (!b) return;
+    over = b; b.classList.add('on');
+    if (b.id === 't-turbo') sendKey('ShiftLeft', true); else if (b.id === 't-item') tapKey('Space'); else { tapKey('ShiftLeft'); tapKey('ShiftLeft'); }
+  });
   hold('#t-brake', () => { keys.ArrowDown = true; }, () => { keys.ArrowDown = false; });
   tap('#t-item', () => tapKey('Space'));
   hold('#t-turbo', () => sendKey('ShiftLeft', true), () => sendKey('ShiftLeft', false));

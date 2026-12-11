@@ -81,6 +81,7 @@ function playerControl(c, dt) {
   const up = keys.ArrowUp || keys.KeyW, dn = keys.ArrowDown || keys.KeyS, lf = keys.ArrowLeft || keys.KeyA, rt = keys.ArrowRight || keys.KeyD;
   const throttle = up ? 1 : (dn ? -1 : 0);
   let steer = (rt ? 1 : 0) - (lf ? 1 : 0);
+  if (TOUCH.on && TOUCH.steer) steer = TOUCH.steer; // steglöst från pekskärmen
   // Styrhjälp när man inte svänger själv.
   // 🐢: hjälper till i kurvorna (men max halv ratt, styr inte runt hinder, vänder inte bilen).
   // 🐇: håller bara bilen stabil på raksträckor. 🚀: ingen hjälp.

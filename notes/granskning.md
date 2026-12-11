@@ -1,4 +1,4 @@
-# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.1)
+# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.2)
 
 Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 år) sker utan att barnet tänker på det.
 
@@ -163,4 +163,10 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 ## v17.1 – Spelytan fastnade i stående format på iPad (2026-12-11)
 - Första testet på Liams iPad: allt fungerade, men spelytan täckte bara ~75 % av bredden (768 av 1024). Spelet hade startat med iPaden stående, och Safari på iOS skickar resize-händelsen innan den nya bredden är satt. Knapparna (HTML) hamnade rätt, canvasen inte.
 - Rättning: spelet kontrollerar varje bildruta att spelytan har samma storlek som fönstret och räknar om annars. Lyssnar även på orientationchange och visualViewport.
+
+## v17.2 – Steglös styrning och glid från gasen (2026-12-11)
+- Önskemål från Niklas efter test på iPaden: kunna finjustera svängen, och färre separata tryck med höger hand.
+- **Steglös styrning:** var fingret ligger på ◀ ▶-ytan avgör hur mycket bilen svänger. Mitten = rakt fram (liten dödzon), vid pilarna och utanför = fullt utslag. En knopp följer tummen. Ytan är bredare (340 px). Konstanter `STEER_DEAD`/`STEER_FULL` i `00_log.js`. I mitten-läget gäller styrhjälpen på 🐣🐢🦊 som förut.
+- **Glid från GAS:** håll tummen på GAS och dra den till ⚡ (superturbo så länge tummen ligger där), SAK (används direkt) eller HOPP. Gasen släpps inte förrän tummen lyfts.
+- Test: `tests/test_ipad.py` (30 % ut → ~0,4 i sväng, kant → 1, mitten → 0; gas → ⚡ ger superturbo med gasen kvar; gas → SAK använder saken).
 

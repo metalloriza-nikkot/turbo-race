@@ -188,7 +188,7 @@ function cityCollide(C, c) {
 }
 function cityStepCar(C, c, dt, frozen) {
   const up = keys.ArrowUp || keys.KeyW, dn = keys.ArrowDown || keys.KeyS, lf = keys.ArrowLeft || keys.KeyA, rt = keys.ArrowRight || keys.KeyD;
-  let thr = frozen ? 0 : up ? 1 : dn ? -1 : 0, steer = frozen ? 0 : (rt ? 1 : 0) - (lf ? 1 : 0);
+  let thr = frozen ? 0 : up ? 1 : dn ? -1 : 0, steer = frozen ? 0 : TOUCH.on && TOUCH.steer ? TOUCH.steer : (rt ? 1 : 0) - (lf ? 1 : 0);
   const ca = Math.cos(c.a), sa = Math.sin(c.a); let fs = c.vx * ca + c.vy * sa, ls = -c.vx * sa + c.vy * ca;
   const inRiver = !!(c.d && c.d.water) && C.water.some(w => c.x > w.x0 && c.x < w.x1 && c.y > w.y0 && c.y < w.y1);
   if (inRiver && !c.wet && c.air <= 0) waterEnter(c);

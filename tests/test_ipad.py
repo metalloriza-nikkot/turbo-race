@@ -42,6 +42,9 @@ async def main():
         left = await pg.evaluate("() => window.__TRf.keys.ArrowLeft"); 
         await pg.evaluate(f"() => {{ const el=document.getElementById('t-steer'); el.dispatchEvent(new PointerEvent('pointerup', {{ pointerId: 7, clientX: {cx}, clientY: {cy}, bubbles: true, pointerType: 'touch' }})); }}")
         print('styr vänster:', left); assert left
+        # steglöst: lite till höger om mitten ger lite sväng
+        part = await pg.evaluate(f"() => {{ const el=document.getElementById('t-steer'); el.dispatchEvent(new PointerEvent('pointerdown', {{ pointerId: 7, clientX: {cx + (w/2-34)*0.3}, clientY: {cy}, bubbles: true, pointerType: 'touch' }})); const s1=window.__TRx.touch.steer; el.dispatchEvent(new PointerEvent('pointermove', {{ pointerId: 7, clientX: {cx + w/2}, clientY: {cy}, bubbles: true, pointerType: 'touch' }})); const s2=window.__TRx.touch.steer; el.dispatchEvent(new PointerEvent('pointermove', {{ pointerId: 7, clientX: {cx + 2}, clientY: {cy}, bubbles: true, pointerType: 'touch' }})); const s3=window.__TRx.touch.steer; el.dispatchEvent(new PointerEvent('pointerup', {{ pointerId: 7, bubbles: true, pointerType: 'touch' }})); return [s1,s2,s3,window.__TRx.touch.steer]; }}")
+        print('steglös styrning (30 %, kant, mitten, släppt):', part); assert 0.2 < part[0] < 0.6 and part[1] == 1 and part[2] == 0 and part[3] == 0
         await pg.wait_for_timeout(150); await pg.screenshot(path=f"{SHOTS}/ipad_lopp_auto.png")
         # turbo-knappen: håll in med full mätare
         await pg.evaluate("() => { window.__TR.player.meter = 100; }")
@@ -61,6 +64,21 @@ async def main():
         await pg.evaluate("() => { const G=window.__TR, f=window.__TRf; for(let i=0;i<60*8;i++) f.update(1/60); if (G.gift) { G.gift.picked=0; } for(let i=0;i<60*6;i++) f.update(1/60); }")
         vis = await pg.evaluate("() => Object.fromEntries([...document.querySelectorAll('#tpad .tb')].map(b => [b.id, getComputedStyle(b).display !== 'none']))"); print('knappar 🐇:', vis); assert vis['t-gas']
         await pg.wait_for_timeout(100); await pg.screenshot(path=f"{SHOTS}/ipad_lopp_gas.png")
+        # håll gasen och dra tummen till ⚡ – gasen ska vara kvar och superturbon gå igång; sedan till SAK
+        await pg.evaluate("() => { const P=window.__TR.player; P.meter = 100; P.superOn = false; P.item = 'shield'; }")
+        gx, gy, _, _ = await center('#t-gas'); tx, ty, _, _ = await center('#t-turbo'); ix, iy, _, _ = await center('#t-item')
+        ev = lambda t, x, y: pg.evaluate(f"() => document.getElementById('t-gas').dispatchEvent(new PointerEvent('{t}', {{ pointerId: 11, clientX: {x}, clientY: {y}, bubbles: true, pointerType: 'touch' }}))")
+        await ev('pointerdown', gx, gy); await ev('pointermove', (gx+tx)/2, (gy+ty)/2); await ev('pointermove', tx, ty)
+        await pg.wait_for_timeout(300); await pg.evaluate("() => { const f=window.__TRf; for(let i=0;i<20;i++) f.update(1/60); }")
+        r1 = await pg.evaluate("() => ({ gas: !!window.__TRf.keys.ArrowUp, sup: !!window.__TR.player.superOn })")
+        await ev('pointermove', ix, iy); await pg.evaluate("() => { const f=window.__TRf; for(let i=0;i<5;i++) f.update(1/60); }")
+        r2 = await pg.evaluate("() => ({ gas: !!window.__TRf.keys.ArrowUp, item: window.__TR.player.item, turboOn: document.getElementById('t-turbo').classList.contains('on') })")
+        await pg.evaluate(f"() => document.getElementById('t-steer').dispatchEvent(new PointerEvent('pointerdown', {{ pointerId: 12, clientX: {cx - (w/2-34)*0.35}, clientY: {cy}, bubbles: true, pointerType: 'touch' }}))")
+        await pg.wait_for_timeout(120); await pg.screenshot(path=f"{SHOTS}/ipad_glid.png")
+        await pg.evaluate("() => document.getElementById('t-steer').dispatchEvent(new PointerEvent('pointerup', { pointerId: 12, bubbles: true, pointerType: 'touch' }))")
+        await ev('pointerup', ix, iy)
+        r3 = await pg.evaluate("() => !!window.__TRf.keys.ArrowUp")
+        print('gas → ⚡:', r1, 'gas → SAK:', r2, 'släppt gas:', r3); assert r1['gas'] and r1['sup'] and r2['gas'] and r2['item'] != 'shield' and not r2['turboOn'] and not r3
         # ---- Turbostaden: pizzaval och bokstavstangentbord ----
         await pg.evaluate("() => { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on')); document.getElementById('ui').classList.remove('on'); window.__TRx.startCity('pizza'); }"); await pg.wait_for_timeout(1200)
         await pg.screenshot(path=f"{SHOTS}/ipad_stad_brief.png")
