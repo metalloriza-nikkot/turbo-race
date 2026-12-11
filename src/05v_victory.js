@@ -14,7 +14,7 @@ function drawVictory() {
   const V = G.victory; if (!V || V.t <= 0) return;
   const u = H / 1000, t = V.t, T = G.time, a = Math.min(1, t * 3);
   const font = s => `bold ${s * u | 0}px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif`;
-  const txt = (s, x, y, size, col, stroke = 8) => { ctx.font = font(size); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if (stroke) { ctx.lineWidth = stroke * u; ctx.strokeStyle = '#120a2a'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };
+  const txt = (s, x, y, size, col, stroke = 8) => { ctx.font = font(size); { const w0 = ctx.measureText(s).width; if (w0 > W * 0.95) ctx.font = font(size * W * 0.95 / w0); } /* smala skärmar (iPad 4:3): krymp text som inte får plats */ ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if (stroke) { ctx.lineWidth = stroke * u; ctx.strokeStyle = '#120a2a'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };
   ctx.save(); ctx.globalAlpha = a;
   ctx.fillStyle = 'rgba(8,4,30,0.84)'; ctx.fillRect(0, 0, W, H);
   // strålkastare
@@ -41,6 +41,6 @@ function drawVictory() {
   }
   for (const p of V.conf) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.col; ctx.fillRect(-7 * u, -3 * u, 14 * u, 7 * u); ctx.restore(); }
   ctx.globalAlpha = a * 0.75; ctx.font = `italic 600 ${22 * u | 0}px Arial`; ctx.fillStyle = '#e1bee7'; ctx.textAlign = 'center'; ctx.fillText(`Vinnardans: ${V.dance[1]} (godkänd av IFSB)`, W / 2, H * 0.84);
-  ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `bold ${20 * u | 0}px Arial`; ctx.fillText('ENTER = VIDARE', W - 24 * u, H - 24 * u);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#fff'; ctx.font = `bold ${20 * u | 0}px Arial`; ctx.fillText(KT('ENTER = VIDARE', 'TRYCK = VIDARE'), W - 24 * u, H - 24 * u);
   ctx.restore();
 }

@@ -324,13 +324,13 @@ function drawSchoolHUD() {
   const P = G.player; const x0 = 40 * u, y0 = H - 190 * u;
   const key = (x, y, w, lbl, on) => { ctx.fillStyle = on ? '#ffd600' : '#fff'; rr(ctx, x, y, w, 56 * u, 10 * u); ctx.fill(); ctx.fillStyle = '#b0bec5'; ctx.fillRect(x, y + 48 * u, w, 8 * u); ctx.fillStyle = '#263238'; ctx.font = font(26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, x + w / 2, y + 26 * u); };
   const ks = S.ch.keys, dim = k => ks.includes(k);
-  ctx.fillStyle = 'rgba(20,10,50,0.55)'; rr(ctx, x0 - 16 * u, y0 - 20 * u, (ks.includes('space') ? 560 : 230) * u, 160 * u, 24 * u); ctx.fill();
+  if (!TOUCH.on) { ctx.fillStyle = 'rgba(20,10,50,0.55)'; rr(ctx, x0 - 16 * u, y0 - 20 * u, (ks.includes('space') ? 560 : 230) * u, 160 * u, 24 * u); ctx.fill();
   ctx.globalAlpha = dim('up') ? 1 : 0.3; key(x0 + 64 * u, y0, 56 * u, '▲', keys.ArrowUp);
   ctx.globalAlpha = dim('left') ? 1 : 0.3; key(x0, y0 + 64 * u, 56 * u, '◀', keys.ArrowLeft);
   ctx.globalAlpha = dim('down') ? 1 : 0.3; key(x0 + 64 * u, y0 + 64 * u, 56 * u, '▼', keys.ArrowDown);
   ctx.globalAlpha = dim('right') ? 1 : 0.3; key(x0 + 128 * u, y0 + 64 * u, 56 * u, '▶', keys.ArrowRight);
   ctx.globalAlpha = 1;
-  if (ks.includes('space')) { key(x0 + 230 * u, y0 + 64 * u, 290 * u, 'MELLANSLAG', keys.Space); if (P.item) { ctx.save(); ctx.translate(x0 + 375 * u, y0 + 22 * u); drawItemIcon(ctx, P.item, 60 * u, G.time); ctx.restore(); } }
+  if (ks.includes('space')) { key(x0 + 230 * u, y0 + 64 * u, 290 * u, 'MELLANSLAG', keys.Space); if (P.item) { ctx.save(); ctx.translate(x0 + 375 * u, y0 + 22 * u); drawItemIcon(ctx, P.item, 60 * u, G.time); ctx.restore(); } } }
   // nedräkning
   drawStartLights(u, (s, x, y, size, col, align = 'center') => txt(s, x, y, size, col, align));
   if (G.banner) { txt(G.banner.text, W / 2, H * 0.38, 110, G.banner.color); }

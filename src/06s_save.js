@@ -50,10 +50,16 @@ async function saveGame() {
     try { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'TURBO-RACE sparfil', accept: { 'application/json': ['.json'] } }] }); const w = await h.createWritable(); await w.write(txt); await w.close(); ok = true; picked = true; }
     catch (e) { if (e && e.name === 'AbortError') { logToast('Inget sparades.'); return false; } }
   }
-  // annars (Safari, iPad, Firefox): vanlig nedladdning
+  // iPad/iPhone: dela-menyn → "Spara i Filer"
+  let shared = false;
+  if (!ok && TOUCH.dev && navigator.canShare) {
+    try { const file = new File([txt], name, { type: 'application/json' }); if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'TURBO-RACE sparfil' }); ok = true; shared = true; } }
+    catch (e) { if (e && e.name === 'AbortError') { logToast('Inget sparades.'); return false; } }
+  }
+  // annars (Safari på dator, Firefox): vanlig nedladdning
   if (!ok) { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); ok = true; } catch (e) { } }
   logEv('spara', ok ? 'sparat till fil' : 'misslyckades', name);
-  if (ok) { Snd.play('star'); Voice.say('Spelet är sparat!', true); logToast(picked ? '💾 SPARAT! ✔' : `💾 SPARAT! Filen ${name} finns i Hämtade filer.`); }
+  if (ok) { Snd.play('star'); Voice.say('Spelet är sparat!', true); logToast(picked || shared ? '💾 SPARAT! ✔' : `💾 SPARAT! Filen ${name} finns i Hämtade filer.`); }
   else logToast('Det gick inte att spara. Försök igen.');
   return ok;
 }

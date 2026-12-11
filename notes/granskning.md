@@ -1,4 +1,4 @@
-# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v16.14)
+# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.0)
 
 Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 år) sker utan att barnet tänker på det.
 
@@ -16,7 +16,7 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 5. ~~Menyer täta~~ → v16: hubben har fyra stora val (RACE, TURNERING, STADEN, SKOLAN) plus GARAGET (figur, butik, motståndare, körkort) och VUXEN. v16.2: alla skärmar går att skrolla.
 6. ~~Matematik saknas~~ → v16 (mattemotorn).
 7. **Balansen är testad med testbotar, inte med barn** → testa med Liam. (Speltesterna gav v16.1 och v16.2.)
-8. **Tekniska risker:** ~~ingen föräldravy~~ (v15). Kvar: säkerhetskopiering, offline-installation, handkontroll. Skrivläget kräver fysiskt tangentbord (inget skärmtangentbord för iPad än).
+8. **Tekniska risker:** ~~ingen föräldravy~~ (v15). Kvar: säkerhetskopiering, offline-installation, handkontroll. ~~Skrivläget kräver fysiskt tangentbord~~ → v17.0 har eget bokstavstangentbord på pekskärm.
 
 ## Byggt i v15
 - Läsmotor i fem nivåer (ljudenliga ord → längre ord → dubbelteckning/ng/sj → sammansatta ord → gåtor) som anpassar sig: tre rätt i rad ger en högre nivå, två fel en lägre. Svåra ord och veckans bokstav kommer oftare. Felalternativ med samma första bokstav.
@@ -149,3 +149,14 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 
 ### G. Teknik (löpande)
 - Säkerhetskopiering till fil, offline-installation, handkontroll, skärmtangentbord för skrivläget på iPad.
+
+## v17.0 – iPad (pekskärm)
+- Målenhet: iPad 5:e generationen (2017, MP2F2KN/A, A9, 2 GB RAM, iPadOS 16 / Safari 16), 1024×768 punkter. Bara pekskärm, inget tangentbord.
+- Ny fil `06t_touch.js`. Pekläget slås på vid första fingertryck (eller `?touch=1`), och av när någon trycker på en riktig tangent. Knapparna skickar samma tangenthändelser som tangentbordet, så spellogiken är densamma.
+- Styrning med ◀ ▶ (en bred knapp som man kan glida på). GAS och BROMS. Auto-gas på 🐣 och 🐢. SAK-knapp med ikon, ⚡-knapp med mätare (håll = superturbo, dubbeltryck = hopp), 🔊 ljuda/läs, tuta, paus och hem.
+- Presenter, TV-showen, uppdragskort, segerscen, leveransval och resultat i staden går att trycka på direkt. Bokstavstangentbord (svensk QWERTY med Å Ä Ö) i skrivläget i Turbostaden.
+- Layout på 4:3: kartan ligger till vänster, och lång text på canvas krymps så att den ryms. Rutan "vänd iPaden" visas i stående läge. Ingen zoom, `viewport-fit=cover`.
+- Prestanda: pixeltäthet högst 1,25 på pekenheter (autoScale sänker vidare vid behov).
+- Spara på iPad: SPARA SPEL öppnar dela-menyn (Spara i Filer). Hemskärmsappen har egen lagring, skild från Safari, så framsteg flyttas med SPARA/LADDA.
+- Testat i Chromium med iPad-emulering (`tests/test_ipad.py`), inte på riktig Safari. Väntar på test på Liams iPad.
+

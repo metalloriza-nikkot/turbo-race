@@ -360,7 +360,7 @@ function drawShow() {
   const sc = SHOW.scenes[SHOW.i]; ctx.setTransform(1, 0, 0, 1, 0, 0); if (!sc) return;
   const u = H / 1000, t = SHOW.t, T = G.time;
   const font = (s, w = 'bold') => `${w} ${s * u | 0}px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif`;
-  const txt = (s, x, y, size, col, align = 'center', stroke = 8) => { ctx.font = font(size); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if (stroke) { ctx.lineWidth = stroke * u; ctx.strokeStyle = '#120a2a'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };
+  const txt = (s, x, y, size, col, align = 'center', stroke = 8) => { ctx.font = font(size); { const w0 = ctx.measureText(s).width; if (w0 > W * 0.95) ctx.font = font(size * W * 0.95 / w0); } /* smala skärmar (iPad 4:3): krymp text som inte får plats */ ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if (stroke) { ctx.lineWidth = stroke * u; ctx.strokeStyle = '#120a2a'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };
   const fig = (f, x, y, R, tt, who, pose, o = {}) => { ctx.save(); ctx.translate(x, y); const talk = who ? talkOpen(who) : 0; if (pose) drawRig(ctx, f, R, tt, pose, Object.assign({ talk }, o)); else drawFigureTalk(ctx, f, R, tt, talk); ctx.restore(); if (who) SHOW.pos[keyOf(who)] = [x, y]; };
   const speaking = who => talkOpen(who) > 0 || (SHOW.cur && !SHOW.cur.spoken && keyOf(SHOW.cur.who) === keyOf(who));
   const bgGrad = (a, b) => { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); ctx.fillStyle = g; ctx.fillRect(-W, -H, W * 3, H * 3); };
@@ -519,7 +519,7 @@ function drawShow() {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H * 0.045); ctx.fillRect(0, H * 0.955, W, H * 0.045);
   { if (!SHOW.tk) SHOW.tk = shuffle(TICKER.slice()).slice(0, 12); const tk = SHOW.tk.join('   ★   '); ctx.font = font(22, '600'); const tw = ctx.measureText(tk + '   ★   ').width; ctx.fillStyle = '#ffd600'; ctx.fillRect(0, H * 0.955, 150 * u, H * 0.045); txt('NYHETER', 75 * u, H * 0.9775, 20, '#120a2a', 'center', 0);
     ctx.save(); ctx.beginPath(); ctx.rect(150 * u, H * 0.955, W, H * 0.045); ctx.clip(); ctx.font = font(22, '600'); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; const x0 = 160 * u + W - ((SHOW.tick || 0) * 130 * u) % (tw + W); ctx.fillText(tk, x0, H * 0.9775); ctx.fillText(tk, x0 + tw, H * 0.9775); ctx.restore(); }
-  ctx.globalAlpha = 0.7; txt('ENTER = HOPPA ÖVER · ESC = TILL LOPPET', W - 20 * u, H * 0.0225, 18, '#fff', 'right', 0); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.7; txt(KT('ENTER = HOPPA ÖVER · ESC = TILL LOPPET', 'TRYCK = HOPPA ÖVER'), W - 20 * u, H * 0.0225, 18, '#fff', 'right', 0); ctx.globalAlpha = 1;
   // undertext med inglidande namnskylt
   if (SHOW.cur) {
     const w = showWho(SHOW.cur.who); const bw = W * 0.8, bx = (W - bw) / 2, by = H * 0.83;

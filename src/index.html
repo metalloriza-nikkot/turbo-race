@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>TURBO-RACE</title>
 <style>
 :root { --bg1: #2b1a6b; --bg2: #0d47a1; --yellow: #ffd600; --ink: #1a1033; }
@@ -62,7 +62,47 @@ button.nav:focus, button.nav:hover { transform: scale(1.08) translateY(-3px); bo
 .card { background: #fff; color: var(--ink); border-radius: 28px; padding: 12px 12px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 8px 0 var(--c, #9e9e9e); border: 6px solid var(--c, #ddd); position: relative; }
 .card canvas { width: 176px; height: auto; border-radius: 18px; background: radial-gradient(circle, #e8eaf6, #c5cae9); }
 .card.wide canvas { width: 250px; }
-.card { position: relative; } .card .wbadge { position: absolute; top: 8px; right: 10px; font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.card { position: relative; }
+/* ---------- pekskärm (iPad) ---------- */
+html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+input, textarea { -webkit-user-select: text; user-select: text; }
+button, .nav, .card { touch-action: manipulation; }
+#game { touch-action: none; }
+.touchhint { display: none; } body.touch .touchhint { display: block; } body.touch .kbdhint { display: none; }
+#tpad { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+#tpad .tb { position: absolute; pointer-events: auto; touch-action: none; border: 4px solid rgba(255,255,255,0.85); background: rgba(20,10,50,0.42); color: #fff; font: bold 22px "Arial Rounded MT Bold", Arial, sans-serif; border-radius: 50%; width: 92px; height: 92px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,0.35); padding: 0; -webkit-user-select: none; user-select: none; }
+#tpad .tb.on { background: rgba(255,214,0,0.75); color: #1a1033; transform: scale(0.94); }
+#tpad .tb.big { width: 128px; height: 128px; font-size: 30px; }
+#tpad .tb.sm { width: 68px; height: 68px; font-size: 26px; }
+#tpad .steer { left: max(18px, env(safe-area-inset-left)); bottom: 22px; width: 300px; height: 128px; border-radius: 64px; justify-content: space-between; padding: 0 26px; font-size: 54px; }
+#tpad .steer span { opacity: 0.85; transition: transform .08s; }
+#tpad .steer[data-dir="l"] .l, #tpad .steer[data-dir="r"] .r { color: #ffd600; transform: scale(1.3); opacity: 1; }
+#t-gas { right: max(22px, env(safe-area-inset-right)); bottom: 22px; background: rgba(46,125,50,0.6) !important; }
+#t-gas.on { background: rgba(118,255,3,0.8) !important; }
+#tpad.auto #t-gas { display: none !important; }
+#t-brake { right: 166px; bottom: 26px; font-size: 17px !important; }
+#tpad.auto #t-brake { right: 40px; }
+#t-item { right: 40px; bottom: 170px; } #t-item canvas { width: 70px; height: 70px; } #t-item:not(.has) { opacity: 0.5; }
+#tpad.auto #t-item { bottom: 140px; }
+#t-turbo { right: 152px; bottom: 140px; overflow: hidden; font-size: 40px !important; }
+#t-turbo i { position: absolute; left: 0; right: 0; bottom: 0; height: var(--fill, 0%); background: rgba(41,121,255,0.55); z-index: -1; }
+#t-turbo.ready { border-color: #40c4ff; box-shadow: 0 0 16px #40c4ff; }
+#t-hop { right: 270px; bottom: 150px; font-size: 16px !important; }
+#t-read { left: max(26px, env(safe-area-inset-left)); bottom: 170px; }
+#t-horn { left: 112px; bottom: 170px; }
+#t-pause { left: calc(max(16px, env(safe-area-inset-left)) + 196px); top: 14px; }
+#t-home { right: max(16px, env(safe-area-inset-right)); top: 14px; }
+#tpad[data-ctx="school"] #t-pause { left: calc(50% - 34px); }
+#t-read.kbd-up { bottom: auto; top: 14px; left: auto; right: 100px; }
+#tkbd { position: fixed; left: 0; right: 0; bottom: 0; z-index: 31; display: none; padding: 10px 8px 16px; background: rgba(20,10,50,0.82); }
+#tkbd.on { display: block; }
+#tkbd .krow { display: flex; justify-content: center; gap: 7px; margin: 6px 0; }
+#tkbd .tk { width: min(8vw, 76px); height: 64px; border-radius: 12px; border: 0; background: #fff; color: #1a1033; font: bold 32px "Arial Rounded MT Bold", Arial, sans-serif; box-shadow: 0 5px 0 #9e9e9e; touch-action: manipulation; }
+#tkbd .tk.on { background: #ffd600; transform: translateY(3px); box-shadow: 0 2px 0 #9e9e9e; }
+#turnme { display: none; position: fixed; inset: 0; z-index: 60; background: #1a1033; color: #fff; align-items: center; justify-content: center; flex-direction: column; font: bold 34px "Arial Rounded MT Bold", Arial, sans-serif; text-align: center; }
+body.portrait #turnme { display: flex; }
+#turnme .ph { font-size: 110px; animation: turnme 2s ease-in-out infinite; }
+@keyframes turnme { 0%, 30% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } } .card .wbadge { position: absolute; top: 8px; right: 10px; font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
 .ver { position: fixed; left: 12px; bottom: 8px; font-size: 13px; opacity: 0.55; }
 #lap-row { align-items: center; gap: 12px; } #lap-row .laplbl { font-size: 30px; font-weight: bold; margin-right: 6px; }
 .nav.lapbtn { min-width: 74px; height: 74px; border-radius: 20px; font-size: 36px; font-weight: bold; background: #fff; color: var(--ink); border: 0; box-shadow: 0 6px 0 #9e9e9e; cursor: pointer; } .nav.lapbtn.on { background: var(--yellow, #ffd600); box-shadow: 0 6px 0 #c49000; } .card.own { --c: #ff4081; } .card .badge { z-index: 2; }
@@ -176,7 +216,8 @@ canvas.facecv { flex: none; }
     <h1 class="logo">TURBO<span>-</span>RACE</h1>
     <canvas id="title-cars" width="880" height="140"></canvas>
     <div class="row" id="name-row"></div>
-    <div class="hint"><span class="kbd">▲</span> gas · <span class="kbd">▼</span> back · <span class="kbd">◀</span><span class="kbd">▶</span> sväng · <span class="kbd">MELLANSLAG</span> power-up · välj med <span class="kbd">ENTER</span> · <span class="kbd">F</span> = helskärm</div>
+    <div class="hint touchhint">👆 Tryck på knapparna · vänd iPaden på bredden · lägg till på hemskärmen för helskärm</div>
+    <div class="hint kbdhint"><span class="kbd">▲</span> gas · <span class="kbd">▼</span> back · <span class="kbd">◀</span><span class="kbd">▶</span> sväng · <span class="kbd">MELLANSLAG</span> power-up · välj med <span class="kbd">ENTER</span> · <span class="kbd">F</span> = helskärm</div>
     <div class="ver" id="ver"></div>
   </section>
   <section class="screen" id="scr-name" data-say="Skriv ditt namn">
@@ -393,7 +434,7 @@ canvas.facecv { flex: none; }
     </div>
   </section>
 </div>
-<input type="file" id="load-file" accept=".json,application/json" style="display:none">
+<input type="file" id="load-file" accept=".json,application/json,text/plain" style="display:none">
 <div id="more-hint" title="Det finns mer längre ned – skrolla eller använd piltangenterna">MER<br>▼</div>
 <div id="topbar">
   <button class="nav" id="b-sfx" title="Ljudeffekter på/av" data-say="Ljud">🔊</button>
@@ -406,5 +447,6 @@ canvas.facecv { flex: none; }
 <script>
 /*__JS__*/
 </script>
+<div id="turnme"><div class="ph">📱</div><div>VÄND IPADEN</div><div style="font-size:22px;opacity:.8;margin-top:10px">Spelet spelas på bredden</div></div>
 </body>
 </html>

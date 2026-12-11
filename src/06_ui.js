@@ -604,7 +604,7 @@ function loop(now) {
     PERF.heap = heap;
     const js0 = performance.now();
     if ((G.T || G.mode === 'city' || G.mode === 'build') && !G.paused && G.mode !== 'done') { trackTime(dt); const n = 3; for (let k = 0; k < n; k++) update(dt / n); }
-    render();
+    touchTick(); render();
     PERF.lastJs = performance.now() - js0; if (live) PERF.js += PERF.lastJs;
     if (curScreen === 'driver') for (const p of previewCanvases) if (p.kind === 'car') { const c = p.el.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, p.el.width, p.el.height); const f = document.activeElement === p.btn; const pd = playerData(); const d = styledCar(p.i, pd.equip.paint, pd.equip.sticker); c.save(); c.translate(128, 150); c.scale(1.75, 1.75); drawCarFront(c, d, t + p.i * 0.37, { speed: f ? 1.2 : 0, still: !f, boost: f }); c.restore(); /* liten bild ovanifrån i hörnet: så ser bilen ut på banan */ c.save(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(34, 34, 28, 0, TAU); c.fill(); c.translate(34, 34); c.rotate(-Math.PI / 2); c.scale(0.62, 0.62); drawCar(c, d, t); c.restore(); }
     if (curScreen === 'track') for (const p of previewCanvases) if (p.kind === 'track' && !p.drawn) { drawTrackPreview(p.el, p.def); p.drawn = true; }
@@ -615,7 +615,7 @@ function loop(now) {
     if (curScreen) { drawLiveFaces(t); if (curScreen === 'result' || curScreen === 'cup') drawLiveCars(t); }
   } catch (err) {
     loopErrs++; TRLOG.errs++; if (loopErrs <= 20 || loopErrs % 100 === 0) logEv('FEL', 'i spel-loopen: ' + (err && err.message), { stack: err && err.stack ? String(err.stack).slice(0, 600) : '', antal: loopErrs });
-    if (loopErrs === 1) console.error(err);
+    if (loopErrs === 1) { console.error(err); setTimeout(() => { throw err; }); } // syns som sidfel i testerna (spelet fortsätter ändå)
     try { for (let i = 0; i < 12; i++) ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; } catch (e2) { }
   }
   requestAnimationFrame(loop);
@@ -627,7 +627,7 @@ function drawTitleCars(t) {
 
 // ---------- Start ----------
 function init() {
-  initSaveLoad(); initBuilder();
+  initSaveLoad(); initBuilder(); initTouch();
   document.querySelectorAll('.screen').forEach(sc => sc.addEventListener('scroll', moreHint, { passive: true })); window.addEventListener('resize', fitSoon);
   try { new MutationObserver(fitSoon).observe($('#ui'), { childList: true, subtree: true, characterData: true }); } catch (e) { }
   $('#more-hint').addEventListener('click', () => { const sc = curScreen && $('#scr-' + curScreen); if (sc) sc.scrollBy({ top: sc.clientHeight * 0.7, behavior: 'smooth' }); });

@@ -60,7 +60,7 @@ function startBuilder(o) {
   const h = B.cells[B.cells.length - 1], C = BT.CELL; B.cx = (h[0] + 0.5) * C; B.cy = (h[1] + 0.5) * C;
   G.mode = 'build'; Snd.music(base.music); logEv('bana', editing ? 'ändrar ' + editing.name : 'ny bana ' + base.id);
   if (editing) { bToStamp(true); setTimeout(() => Voice.say('Ändra din bana! Välj VÄG om du vill bygga om vägen.', true), 200); }
-  else setTimeout(() => Voice.say('Kör ut vägen med pilarna! Backa för att sudda. Kör tillbaka till flaggan när du är klar.', true), 200);
+  else setTimeout(() => Voice.say(KT('Kör ut vägen med pilarna! Backa för att sudda. Kör tillbaka till flaggan när du är klar.', 'Dra med fingret från bilen och rita vägen! Dra tillbaka för att sudda. Rita tillbaka till flaggan när du är klar.'), true), 200);
 }
 function bPalette() {
   const B = BUILDER, th = B.theme, k = B.kit, sl = BT_SLIP[th], ob = BT_OBST[th], bu = BT_BUS[th];
@@ -79,7 +79,7 @@ function bStep(dx, dy) {
   const cells = B.cells, start = cells[0], head = bHead();
   if (B.closed) {
     if (start[0] + dx === head[0] && start[1] + dy === head[1]) { B.closed = false; B.dir = [dx, dy]; Snd.play('back'); bMsg('VÄGEN ÄR ÖPPEN'); }
-    else bBump('TRYCK ENTER!', 'Vägen är klar. Tryck enter!');
+    else bBump(KT('TRYCK ENTER!', 'TRYCK ▶ VIDARE!'), KT('Vägen är klar. Tryck enter!', 'Vägen är klar. Tryck på vidare!'));
     return;
   }
   const nx = head[0] + dx, ny = head[1] + dy, prev = cells[cells.length - 2];
@@ -122,7 +122,7 @@ function bToStamp(quiet) {
   const B = BUILDER; B.phase = 'stamp'; B.toStamp = 0; B.pos = {};
   B.def = customDef({ id: 'bygg', name: B.name || 'MIN BANA', theme: B.theme, cells: B.cells, stamps: {}, at: 'tmp' + Date.now(), tmp: true });
   B.T = buildTrack(B.def); B.T.decor = B.T.decor.filter((o, k) => k % 4 === 0); B.cur = 0; const c = B.cells[0]; B.cx = (c[0] + 0.5) * BT.CELL; B.cy = (c[1] + 0.5) * BT.CELL;
-  if (!quiet) setTimeout(() => Voice.say('Sätt ut saker på banan! Mellanslag byter sak. Enter sätter ut.', true), 1200);
+  if (!quiet) setTimeout(() => Voice.say(KT('Sätt ut saker på banan! Mellanslag byter sak. Enter sätter ut.', 'Sätt ut saker på banan! Välj en sak där nere och tryck på vägen.'), true), 1200);
 }
 function bStampMove(dx, dy) {
   const B = BUILDER, c = B.cells[B.cur], k = B.cells.findIndex(e => e[0] === c[0] + dx && e[1] === c[1] + dy);
@@ -288,7 +288,7 @@ function drawBuilder() {
   btn('esc', 24 * u, 22 * u, 120 * u, 62 * u, '◀');
   if (B.phase === 'road') {
     btn('enter', W - 260 * u, H - 80 * u, 236 * u, 62 * u, B.closed ? '▶ VIDARE' : '✔ KLAR', '#43a047');
-    const hint = B.closed ? 'ENTER = VIDARE · BACKA = ÖPPNA' : B.cells.length < 2 ? 'KÖR MED PILARNA ⬅️⬆️➡️⬇️' : 'BACKA = SUDDA · ENTER = KLAR';
+    const hint = TOUCH.on ? (B.closed ? '▶ VIDARE · DRA TILLBAKA = ÖPPNA' : B.cells.length < 2 ? 'DRA MED FINGRET FRÅN BILEN' : 'DRA TILLBAKA = SUDDA · ✔ = KLAR') : B.closed ? 'ENTER = VIDARE · BACKA = ÖPPNA' : B.cells.length < 2 ? 'KÖR MED PILARNA ⬅️⬆️➡️⬇️' : 'BACKA = SUDDA · ENTER = KLAR';
     txt(hint, W / 2 - 120 * u, H - 48 * u, 30, '#fff');
   } else if (B.phase === 'stamp' || B.phase === 'name') {
     const P = bPalette(), n = P.length, bw = Math.min(150 * u, (W - 60 * u) / n - 10 * u), bh = 120 * u, x0 = (W - n * (bw + 10 * u) + 10 * u) / 2, y0 = H - bh - 36 * u;
@@ -301,7 +301,7 @@ function drawBuilder() {
       ctx.font = font(18); ctx.fillStyle = on ? '#1a1033' : 'rgba(255,255,255,0.6)'; ctx.textAlign = 'left'; ctx.fillText(String(i + 1), x + 8 * u, y0 + lift + 16 * u);
       B.btns.push({ id: 'pal' + i, x, y: y0 + lift, w: bw, h: bh });
     });
-    txt('MELLANSLAG = BYT · ENTER = SÄTT', W / 2, y0 - 30 * u, 24, 'rgba(255,255,255,0.85)');
+    txt(KT('MELLANSLAG = BYT · ENTER = SÄTT', 'VÄLJ EN SAK · TRYCK PÅ VÄGEN'), W / 2, y0 - 30 * u, 24, 'rgba(255,255,255,0.85)');
   }
   // meddelande
   if (B.msg) { const a = Math.min(1, (1.8 - B.msg.t) * 3), sc = 1 + Math.max(0, 0.25 - B.msg.t) * 1.5; ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, L.oy + L.gh * 0.42); ctx.scale(sc, sc); ctx.font = font(64); const w = ctx.measureText(B.msg.text).width + 80 * u; ctx.fillStyle = B.msg.bad ? '#e53935' : '#43a047'; rr(ctx, -w / 2, -56 * u, w, 112 * u, 30 * u); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 6 * u; ctx.stroke(); txt(B.msg.text, 0, 4 * u, 64); ctx.restore(); }

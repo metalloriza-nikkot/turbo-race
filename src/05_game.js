@@ -1,7 +1,7 @@
 // ===================== SPELMOTOR =====================
 const canvas = document.getElementById('game'); const ctx = canvas.getContext('2d');
 let W = 0, H = 0, DPR = 1;
-function resize() { DPR = Math.min(2, window.devicePixelRatio || 1) * (typeof PERF !== 'undefined' ? PERF.scale : 1); W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR); canvas.width = W; canvas.height = H; canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px'; }
+function resize() { DPR = Math.min(typeof TOUCH !== 'undefined' && TOUCH.dev ? 1.25 : 2, window.devicePixelRatio || 1) * (typeof PERF !== 'undefined' ? PERF.scale : 1); W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR); canvas.width = W; canvas.height = H; canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px'; }
 window.addEventListener('resize', resize); resize();
 
 const keys = {};
@@ -279,7 +279,7 @@ function tryHop(c) {
 // Ingen extra knuff vid start – annars skulle snabba småtryck löna sig mer än att hålla in.
 const SUPER_MIN = 20, SUPER_DRAIN = 45, SUPER_HOLD = 0.15;
 function superMeterNews(c, was) {
-  if (was < SUPER_MIN && c.meter >= SUPER_MIN && !c.superSaid) { c.superSaid = true; Snd.play('star'); addText(c.x, c.y, 'SUPERTURBO! HÅLL SKIFT', '#ff9100'); Voice.say('Superturbo! Håll in shift!'); }
+  if (was < SUPER_MIN && c.meter >= SUPER_MIN && !c.superSaid) { c.superSaid = true; Snd.play('star'); addText(c.x, c.y, KT('SUPERTURBO! HÅLL SKIFT', 'SUPERTURBO! HÅLL ⚡'), '#ff9100'); Voice.say('Superturbo! Håll in shift!'); }
   if (was < 100 && c.meter >= 100) { Snd.play('star'); addText(c.x, c.y - 26, 'FULL TANK!', '#ffd600'); }
 }
 function superHold(c, dt) {
@@ -588,6 +588,7 @@ function placeOf(c) { return G.order ? G.order.indexOf(c) : 0; }
 function update(dt) {
   if (G.mode === 'city') { cityUpdate(dt); return; }
   if (G.mode === 'build') { builderUpdate(dt); return; }
+  if (TOUCH.on && TOUCH.auto) keys.ArrowUp = G.mode === 'race' && !keys.ArrowDown; // automatisk gas på 🐣🐢 med pekskärm (trycks vid GO = raketstart)
   const T = G.T; if (!T) return;
   G.time += dt;
   if (G.mode === 'show') { showUpdate(dt); return; }
@@ -935,7 +936,7 @@ function drawDriftMeter(x, y, w, u) {
   // siffran: hur många rutor kvar
   ctx.fillStyle = '#ffd600'; ctx.font = font(30); ctx.textAlign = 'center'; ctx.fillText(String(Math.ceil(full - 0.001)), x + w - 28 * u, y + 27 * u);
   if (on) { ctx.globalAlpha = 0.7 + Math.sin(G.time * 16) * 0.3; ctx.fillStyle = '#fff'; ctx.font = font(18); ctx.fillText('SUPERTURBO!', bx + bw / 2, y + 66 * u); ctx.globalAlpha = 1; }
-  else if (ok) { ctx.globalAlpha = 0.65 + Math.sin(G.time * 8) * 0.35; ctx.fillStyle = '#ffd600'; ctx.font = font(18); ctx.fillText('HÅLL SKIFT = SUPERTURBO', bx + bw / 2, y + 66 * u); ctx.globalAlpha = 1; }
+  else if (ok) { ctx.globalAlpha = 0.65 + Math.sin(G.time * 8) * 0.35; ctx.fillStyle = '#ffd600'; ctx.font = font(18); ctx.fillText(TOUCH.on ? 'HÅLL ⚡ = SUPERTURBO' : 'HÅLL SKIFT = SUPERTURBO', bx + bw / 2, y + 66 * u); ctx.globalAlpha = 1; }
   else if (P.drift) { ctx.fillStyle = '#fff'; ctx.font = font(17); ctx.fillText('DRIFT +' + Math.round(P.driftPts || 0), bx + bw / 2, y + 66 * u); }
 }
 function drawStartLights(u, txt) {
@@ -953,7 +954,7 @@ function drawStartLights(u, txt) {
 function drawHUD() {
   const u = H / 1000, P = G.player, T = G.T;
   const font = s => `bold ${s * u | 0}px "Arial Rounded MT Bold", "Trebuchet MS", Arial, sans-serif`;
-  const txt = (s, x, y, size, col, align = 'center', stroke = 8) => { ctx.font = font(size); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = stroke * u; ctx.strokeStyle = '#1a1033'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); };
+  const txt = (s, x, y, size, col, align = 'center', stroke = 8) => { ctx.font = font(size); { const w0 = ctx.measureText(s).width; if (w0 > W * 0.95) ctx.font = font(size * W * 0.95 / w0); } /* smala skärmar (iPad 4:3): krymp text som inte får plats */ ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = stroke * u; ctx.strokeStyle = '#1a1033'; ctx.strokeText(s, x, y); ctx.fillStyle = col; ctx.fillText(s, x, y); };
   const place = G.order.indexOf(P);
   // placering
   const pc = ['#ffd600', '#e0e0e0', '#ff9e5e', '#ffffff', '#ffffff'][place];
@@ -966,10 +967,11 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(20,10,50,0.6)'; rr(ctx, bx - bs / 2, by - bs / 2 - 10 * u, bs, bs, 24 * u); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5 * u; ctx.stroke();
   const it = P.item || (P.roulette > 0 ? P.rouletteShow : null);
   if (it) { ctx.save(); ctx.translate(bx, by - 10 * u); drawItemIcon(ctx, it, 100 * u, G.time); ctx.restore(); }
+  if (P.item && G.mode === 'race') tz(bx - bs / 2, by - bs / 2 - 10 * u, bs, bs + 70 * u, () => tapKey('Space')); // tryck på saken = använd den
   if (P.item) {
     const pul = 1 + Math.sin(G.time * 8) * 0.06; ctx.save(); ctx.translate(bx, by + bs / 2 + 30 * u); ctx.scale(pul, pul);
     ctx.fillStyle = '#fff'; rr(ctx, -150 * u, -24 * u, 300 * u, 48 * u, 12 * u); ctx.fill(); ctx.fillStyle = '#b0bec5'; ctx.fillRect(-150 * u, 18 * u, 300 * u, 6 * u);
-    ctx.font = font(26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#263238'; ctx.fillText('MELLANSLAG', 0, 0); ctx.restore();
+    ctx.font = font(26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#263238'; ctx.fillText(KT('MELLANSLAG', 'TRYCK'), 0, 0); ctx.restore();
   }
   drawDriftMeter(20 * u, 222 * u, 330 * u, u);
   // ställning
@@ -986,7 +988,7 @@ function drawHUD() {
     else { const s = 0.72 * u, cw = Math.ceil(140 * s), ch = Math.ceil(90 * s), cc = hudSprite('c' + c.d.id + (c.d.color || '') + (c.d.sticker || '') + cw, cw, ch, g => { g.translate(cw / 2, ch / 2); g.scale(s, s); drawCar(g, c.d, 0); }); ctx.drawImage(cc, x + 122 * u - cw / 2, y - ch / 2); }
   }
   // minikarta
-  const ms = 280 * u, mx = W - ms - 24 * u, my = H - ms - 24 * u; const bb = T.bb; const sc = (ms - 40 * u) / Math.max(bb.maxX - bb.minX, bb.maxY - bb.minY);
+  const ms = 280 * u, mx = TOUCH.on ? 24 * u : W - ms - 24 * u, my = TOUCH.on ? 300 * u : H - ms - 24 * u; /* pekskärm: kartan till vänster, knapparna tar högra hörnet */ const bb = T.bb; const sc = (ms - 40 * u) / Math.max(bb.maxX - bb.minX, bb.maxY - bb.minY);
   ctx.fillStyle = 'rgba(20,10,50,0.55)'; rr(ctx, mx, my, ms, ms, 24 * u); ctx.fill();
   // banan på minikartan ritas en gång till en egen bild
   if (!T.mini || T.mini.ms !== Math.ceil(ms)) {
@@ -1018,7 +1020,7 @@ function drawHUD() {
     const a = T.cl.ang[P.idx] + G.cam.rot; ctx.save(); ctx.translate(W / 2, H * 0.6 + 120 * u); ctx.rotate(a); ctx.fillStyle = '#ffeb3b'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6 * u; ctx.beginPath(); ctx.moveTo(70 * u, 0); ctx.lineTo(0, -50 * u); ctx.lineTo(0, -22 * u); ctx.lineTo(-70 * u, -22 * u); ctx.lineTo(-70 * u, 22 * u); ctx.lineTo(0, 22 * u); ctx.lineTo(0, 50 * u); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   // tips vid start
-  if ((G.mode === 'countdown' || (G.mode === 'race' && G.hintT > 0))) {
+  if ((G.mode === 'countdown' || (G.mode === 'race' && G.hintT > 0)) && !TOUCH.on) {
     const x0 = 40 * u, y0 = H - 190 * u; ctx.fillStyle = 'rgba(20,10,50,0.6)'; rr(ctx, x0 - 16 * u, y0 - 20 * u, 560 * u, 170 * u, 24 * u); ctx.fill();
     const key = (x, y, w, lbl) => { ctx.fillStyle = '#fff'; rr(ctx, x, y, w, 56 * u, 10 * u); ctx.fill(); ctx.fillStyle = '#b0bec5'; ctx.fillRect(x, y + 48 * u, w, 8 * u); ctx.fillStyle = '#263238'; ctx.font = font(30); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lbl, x + w / 2, y + 26 * u); };
     key(x0 + 64 * u, y0, 56 * u, '▲'); key(x0, y0 + 64 * u, 56 * u, '◀'); key(x0 + 64 * u, y0 + 64 * u, 56 * u, '▼'); key(x0 + 128 * u, y0 + 64 * u, 56 * u, '▶');

@@ -333,7 +333,7 @@ function drawCityHUD(S, u, t) {
   const txt = (s, x, y, size, col, align = 'center', stroke = 7) => { ctx.font = font(size); ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; if (stroke) { ctx.lineWidth = stroke * u; ctx.strokeStyle = '#1a1033'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };
   const m = S.m, car = S.car, C = S.C;
   // minikarta
-  { const mw = 250 * u, x0 = W - mw - 24 * u, y0 = H - mw - 24 * u, E = CITY_EDGE, sc = mw / (E.x1 - E.x0), X = x => x0 + (x - E.x0) * sc, Y = y => y0 + (y - E.y0) * sc;
+  { const mw = 250 * u, x0 = TOUCH.on ? 32 * u : W - mw - 24 * u, y0 = TOUCH.on ? 340 * u : H - mw - 24 * u, E = CITY_EDGE, sc = mw / (E.x1 - E.x0), X = x => x0 + (x - E.x0) * sc, Y = y => y0 + (y - E.y0) * sc;
     ctx.fillStyle = 'rgba(20,10,50,0.6)'; rr(ctx, x0 - 8 * u, y0 - 8 * u, mw + 16 * u, mw + 16 * u, 16 * u); ctx.fill();
     ctx.fillStyle = '#9ccc65'; ctx.fillRect(X(E.x0), Y(E.y0), mw, mw);
     ctx.fillStyle = '#4fa3d9'; ctx.fillRect(X(E.x0), Y(rc(CRIVER) - CRW / 2), mw, CRW * sc);
@@ -361,7 +361,7 @@ function drawCityHUD(S, u, t) {
     ctx.fillStyle = m.heat > 0.5 ? '#ff7043' : m.heat > 0.15 ? '#ffca28' : '#90caf9'; rr(ctx, x0 + 60 * u, y0 + 200 * u, Math.max(26 * u, hw * m.heat), 26 * u, 13 * u); ctx.fill();
     ctx.font = font(30); ctx.textAlign = 'left'; ctx.fillText(m.heat > 0.15 ? '🔥' : '🧊', x0 + 18 * u, y0 + 214 * u); ctx.fillText('⭐'.repeat(m.heat > 0.5 ? 3 : m.heat > 0.15 ? 2 : 1), x0 + 70 * u + hw, y0 + 214 * u);
     // tips
-    ctx.globalAlpha = 0.75 + Math.sin(t * 4) * 0.25; txt('MELLANSLAG = LÄS UPP 🔊', x0 + 20 * u, y0 + h + 34 * u, 26, '#fff', 'left', 6); ctx.globalAlpha = 1;
+    ctx.globalAlpha = 0.75 + Math.sin(t * 4) * 0.25; txt(KT('MELLANSLAG = LÄS UPP 🔊', 'TRYCK PÅ 🔊 = LÄS UPP'), x0 + 20 * u, y0 + h + 34 * u, 26, '#fff', 'left', 6); ctx.globalAlpha = 1;
     if (!m.gps) txt('LÄS SKYLTARNA! KARTAN KOMMER SNART', x0 + 20 * u, y0 + h + 72 * u, 22, '#ffd600', 'left', 5);
     else if (m.hunt && m.nearT > 0) { ctx.globalAlpha = 0.6 + Math.sin(t * 6) * 0.4; txt('📖 LÄS SKYLTARNA – VILKET HUS?', x0 + 20 * u, y0 + h + 72 * u, 26, '#ffd600', 'left', 6); ctx.globalAlpha = 1; }
   }
@@ -375,7 +375,7 @@ function drawCityHUD(S, u, t) {
     const a = Math.atan2(tx[1] - car.y, tx[0] - car.x) + G.cam.rot; ctx.save(); ctx.translate(W / 2, 70 * u); ctx.rotate(a); ctx.fillStyle = '#76ff03'; ctx.strokeStyle = '#1a1033'; ctx.lineWidth = 5 * u; ctx.beginPath(); ctx.moveTo(46 * u, 0); ctx.lineTo(-10 * u, -30 * u); ctx.lineTo(-10 * u, -12 * u); ctx.lineTo(-36 * u, -12 * u); ctx.lineTo(-36 * u, 12 * u); ctx.lineTo(-10 * u, 12 * u); ctx.lineTo(-10 * u, 30 * u); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
   }
   if (G.banner) { const b = G.banner; txt(b.text, W / 2, H * 0.4, 90, b.color, 'center', 12); }
-  if (S.phase === 'drive') { ctx.globalAlpha = 0.7; txt('ESC = MENY', W - 24 * u, 30 * u, 20, '#fff', 'right', 4); ctx.globalAlpha = 1; }
+  if (S.phase === 'drive' && !TOUCH.on) { ctx.globalAlpha = 0.7; txt('ESC = MENY', W - 24 * u, 30 * u, 20, '#fff', 'right', 4); ctx.globalAlpha = 1; }
   if (S.phase === 'brief' && S.brief) drawCityBrief(S);
   if (S.phase === 'deliver') drawDeliver(S, u, t, font, txt);
   if (S.phase === 'result') drawCityResult(S, u, t, txt);
@@ -386,7 +386,9 @@ function drawDeliver(S, u, t, font, txt) {
   const b = m.place.bay.b;
   ctx.fillStyle = 'rgba(10,5,30,0.55)'; ctx.fillRect(0, 0, W, H);
   // fasad
-  const fx = W * 0.2, fw = W * 0.6, fy = H * 0.08, fh = H * 0.5, col = b ? b.col : '#ffe0b2';
+  // pekskärm + skrivläge: bokstavstangentbordet tar nedre tredjedelen – lyft upp huset och rutorna
+  const kb = TOUCH.on && (D.stage === 'type' || D.stage === 'typeIntro' || (D.stage === 'happy' && m.level === 5));
+  const fx = W * 0.2, fw = W * 0.6, fy = H * (kb ? 0.03 : 0.08), fh = H * (kb ? 0.4 : 0.5), col = b ? b.col : '#ffe0b2';
   ctx.fillStyle = col; rr(ctx, fx, fy, fw, fh, 20 * u); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.3)'; ctx.lineWidth = 6 * u; ctx.stroke();
   for (const sx of [-1, 1]) { ctx.fillStyle = '#b3e5fc'; rr(ctx, W / 2 + sx * fw * 0.3 - 70 * u, fy + fh * 0.2, 140 * u, 110 * u, 10 * u); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 8 * u; ctx.stroke(); }
   const dw = 170 * u, dh = fh * 0.62, dx = W / 2 - dw / 2, dy = fy + fh - dh;
@@ -414,18 +416,20 @@ function drawDeliver(S, u, t, font, txt) {
     D.opts.forEach((o, k) => {
       const x = W / 2 + (k - 1) * (bw + gap), sel = k === D.sel, lift = sel ? -14 * u + Math.sin(t * 6) * 4 * u : 0, done = D.stage === 'happy' && k === D.right;
       if (D.stage === 'happy' && !done) ctx.globalAlpha = 0.35;
+      if (D.stage === 'choose') tz(x - bw / 2, y + lift, bw, bw * 0.8, () => { if (D.sel === k) tapKey('Enter'); else { D.sel = k; Snd.play('move'); } });
       ctx.fillStyle = '#e0c9a6'; rr(ctx, x - bw / 2, y + lift, bw, bw * 0.8, 14 * u); ctx.fill(); ctx.strokeStyle = sel ? '#ffd600' : '#8d6e63'; ctx.lineWidth = (sel ? 10 : 5) * u; ctx.stroke();
       ctx.fillStyle = '#c62828'; ctx.font = font(22); ctx.textAlign = 'center'; ctx.fillText('PIZZA', x, y + lift + 28 * u);
       ctx.font = font(o.length > 1 ? 70 : 96); ctx.fillText(o.map(f => FOODS[f] || '❓').join(''), x, y + lift + bw * 0.48);
       ctx.globalAlpha = 1;
     });
-    if (D.stage === 'choose') txt('◀ ▶ VÄLJ · ENTER = GE PIZZAN', W / 2, H * 0.93, 30, '#fff', 'center', 6);
+    if (D.stage === 'choose') txt(KT('◀ ▶ VÄLJ · ENTER = GE PIZZAN', 'TRYCK = VÄLJ · TRYCK IGEN = GE PIZZAN'), W / 2, H * 0.93, 30, '#fff', 'center', 6);
   }
   if (D.stage === 'type' || (D.stage === 'happy' && m.level === 5)) {
-    const word = m.foods[0], n = word.length, sw = 120 * u, y = H * 0.68;
+    const word = m.foods[0], n = word.length, sw = (kb ? 100 : 120) * u, y = H * (kb ? 0.455 : 0.68);
     for (let k = 0; k < n; k++) { const x = W / 2 + (k - (n - 1) / 2) * (sw + 20 * u) + (k === D.typed.length && D.shake > 0 ? Math.sin(D.shake * 50) * 8 * u : 0); ctx.fillStyle = k < D.typed.length ? '#c8e6c9' : '#fff'; rr(ctx, x - sw / 2, y, sw, sw * 1.15, 16 * u); ctx.fill(); ctx.strokeStyle = k === D.typed.length ? '#ffd600' : '#90a4ae'; ctx.lineWidth = 7 * u; ctx.stroke();
       if (k < D.typed.length) txt(word[k], x, y + sw * 0.6, 90, '#1b5e20', 'center', 0); else if (D.hint && k === D.typed.length) { ctx.globalAlpha = 0.3 + Math.sin(t * 5) * 0.2; txt(word[k], x, y + sw * 0.6, 90, '#90a4ae', 'center', 0); ctx.globalAlpha = 1; } }
-    if (D.stage === 'type') { txt('⌨️ SKRIV ORDET PÅ TANGENTBORDET!', W / 2, H * 0.905, 32, '#fff', 'center', 6); ctx.globalAlpha = 0.85; txt('MELLANSLAG = HÖR ORDET 🔊', W / 2, H * 0.96, 22, '#ffd600', 'center', 5); ctx.globalAlpha = 1; }
+    if (D.stage === 'type' && kb) txt('⌨️ SKRIV ORDET! · 🔊 = HÖR ORDET', W / 2, H * 0.64, 28, '#fff', 'center', 6);
+    else if (D.stage === 'type') { txt(KT('⌨️ SKRIV ORDET PÅ TANGENTBORDET!', '⌨️ SKRIV ORDET MED BOKSTÄVERNA!'), W / 2, H * 0.905, 32, '#fff', 'center', 6); ctx.globalAlpha = 0.85; txt('MELLANSLAG = HÖR ORDET 🔊', W / 2, H * 0.96, 22, '#ffd600', 'center', 5); ctx.globalAlpha = 1; }
   }
   if (D.stage === 'typeIntro') drawTypeIntro(D, u, t, font, txt);
 }
@@ -453,8 +457,8 @@ function drawCityResult(S, u, t, txt) {
   if (R.hero) txt('🚦 TRAFIKHJÄLTE! +5 🪙', W / 2, y + 335 * u, 32, '#1565c0', 'center', 0);
   if (R.deco) txt('NYTT I STADEN: ' + R.deco.name + '!', W / 2, y + (R.hero ? 385 : 355) * u, 30, '#2e7d32', 'center', 0);
   const sel = R.sel || 0; const hardSub = S.mode === 'pol' ? 'LÄNGRE MENING · RADAR SENARE' : S.mode === 'amb' ? 'LÄNGRE MENING · KARTA SENARE' : 'SVÅRARE ORD & GÅTOR';
-  [['▶ NÄSTA UPPDRAG', '#76ff03', 'VANLIG NIVÅ · 10–20 🪙'], ['🔥 JÄTTESVÅRT', '#ff7043', hardSub + ' · ×3 🪙']].forEach(([s, c, sub], k) => { const bx = W / 2 + (k ? 20 : -380) * u, by = y + h + 20 * u, bw = 360 * u; ctx.fillStyle = k === sel ? c : 'rgba(255,255,255,0.85)'; rr(ctx, bx, by, bw, 96 * u, 18 * u); ctx.fill(); if (k === sel) { ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 8 * u; ctx.stroke(); } txt(s, bx + bw / 2, by + 34 * u, 30, '#1a1033', 'center', 0); txt(sub, bx + bw / 2, by + 72 * u, sub.length > 30 ? 16 : 19, '#37474f', 'center', 0); });
-  ctx.globalAlpha = 0.7 + Math.sin(t * 4) * 0.3; txt('◀ ▶ VÄLJ · ENTER = KÖR · ESC = MENY', W / 2, y + h - 40 * u, 24, '#1a1033', 'center', 0); ctx.globalAlpha = 1;
+  [['▶ NÄSTA UPPDRAG', '#76ff03', 'VANLIG NIVÅ · 10–20 🪙'], ['🔥 JÄTTESVÅRT', '#ff7043', hardSub + ' · ×3 🪙']].forEach(([s, c, sub], k) => { const bx = W / 2 + (k ? 20 : -380) * u, by = y + h + 20 * u, bw = 360 * u; tz(bx, by, bw, 96 * u, () => { if (sel === k) tapKey('Enter'); else tapKey('ArrowRight'); }); ctx.fillStyle = k === sel ? c : 'rgba(255,255,255,0.85)'; rr(ctx, bx, by, bw, 96 * u, 18 * u); ctx.fill(); if (k === sel) { ctx.strokeStyle = '#ffd600'; ctx.lineWidth = 8 * u; ctx.stroke(); } txt(s, bx + bw / 2, by + 34 * u, 30, '#1a1033', 'center', 0); txt(sub, bx + bw / 2, by + 72 * u, sub.length > 30 ? 16 : 19, '#37474f', 'center', 0); });
+  ctx.globalAlpha = 0.7 + Math.sin(t * 4) * 0.3; txt(KT('◀ ▶ VÄLJ · ENTER = KÖR · ESC = MENY', 'TRYCK = VÄLJ · TRYCK IGEN = KÖR'), W / 2, y + h - 40 * u, 24, '#1a1033', 'center', 0); ctx.globalAlpha = 1;
 }
 // ---------- meny ----------
 function buildCityMenu() {
@@ -496,7 +500,7 @@ function drawCityCard2(S, m, u, t, font, txt) {
     ctx.fillStyle = m.heat > 0.5 ? '#42a5f5' : m.heat > 0.15 ? '#ffca28' : '#b0bec5'; rr(ctx, x0 + 60 * u, y0 + 190 * u, Math.max(26 * u, hw * m.heat), 26 * u, 13 * u); ctx.fill();
     ctx.font = font(30); ctx.textAlign = 'left'; ctx.fillText('⏱', x0 + 18 * u, y0 + 204 * u); ctx.fillText('⭐'.repeat(m.heat > 0.5 ? 3 : m.heat > 0.15 ? 2 : 1), x0 + 70 * u + hw, y0 + 204 * u);
   }
-  ctx.globalAlpha = 0.75 + Math.sin(t * 4) * 0.25; txt('MELLANSLAG = LÄS UPP 🔊 · H = SIREN', x0 + 20 * u, y0 + h + 34 * u, 24, '#fff', 'left', 6); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.75 + Math.sin(t * 4) * 0.25; txt(KT('MELLANSLAG = LÄS UPP 🔊 · H = SIREN', 'TRYCK PÅ 🔊 = LÄS UPP · 📯 = SIREN'), x0 + 20 * u, y0 + h + 34 * u, 24, '#fff', 'left', 6); ctx.globalAlpha = 1;
   if (!m.gps) txt(m.type === 'pol' ? 'LETA EFTER FORDONET! RADARN KOMMER SNART' : 'LÄS SKYLTARNA! KARTAN KOMMER SNART', x0 + 20 * u, y0 + h + 72 * u, 22, '#ffd600', 'left', 5);
 }
 function drawScene2(S, u, t, font, txt) {
