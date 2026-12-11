@@ -1,7 +1,7 @@
 // ===================== FELSÖKNINGSLOGG =====================
 // Ringbuffert med händelser + fel. Sparas löpande i localStorage, så loggen från förra sessionen finns kvar
 // även om webbläsaren fick stängas. Exporteras med Ctrl+Skift+L eller från föräldravyn.
-const TR_VERSION = 'v17.0';
+const TR_VERSION = 'v17.1';
 // Pekskärm (iPad): dev = enheten har pekskärm, on = pekkontrollerna visas (slås av när ett riktigt tangentbord används)
 const TOUCH = { dev: false, on: false, steer: 0, zones: [] };
 // text för tangentbord respektive pekskärm

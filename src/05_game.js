@@ -3,6 +3,16 @@ const canvas = document.getElementById('game'); const ctx = canvas.getContext('2
 let W = 0, H = 0, DPR = 1;
 function resize() { DPR = Math.min(typeof TOUCH !== 'undefined' && TOUCH.dev ? 1.25 : 2, window.devicePixelRatio || 1) * (typeof PERF !== 'undefined' ? PERF.scale : 1); W = Math.floor(innerWidth * DPR); H = Math.floor(innerHeight * DPR); canvas.width = W; canvas.height = H; canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px'; }
 window.addEventListener('resize', resize); resize();
+/* iPad/Safari: vid vridning kommer resize-händelsen ibland innan nya bredden finns, så spelytan fastnar i gamla formatet.
+   Kontrollera varje bildruta och efter orientationchange/visualViewport. */
+function checkViewport() {
+  if (canvas.style.width === innerWidth + 'px' && canvas.style.height === innerHeight + 'px') return;
+  resize(); G.hudSpr = {}; for (const k in BUILT) if (BUILT[k]) BUILT[k].mini = null;
+  if (typeof fitSoon === 'function') fitSoon();
+  logEv('grafik', 'ny skärmstorlek ' + innerWidth + '×' + innerHeight);
+}
+window.addEventListener('orientationchange', () => { setTimeout(checkViewport, 100); setTimeout(checkViewport, 500); });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(checkViewport, 50));
 
 const keys = {};
 const DIFFS = [

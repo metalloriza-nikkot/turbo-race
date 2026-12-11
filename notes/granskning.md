@@ -1,4 +1,4 @@
-# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.0)
+# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.1)
 
 Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 år) sker utan att barnet tänker på det.
 
@@ -159,4 +159,8 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 - Prestanda: pixeltäthet högst 1,25 på pekenheter (autoScale sänker vidare vid behov).
 - Spara på iPad: SPARA SPEL öppnar dela-menyn (Spara i Filer). Hemskärmsappen har egen lagring, skild från Safari, så framsteg flyttas med SPARA/LADDA.
 - Testat i Chromium med iPad-emulering (`tests/test_ipad.py`), inte på riktig Safari. Väntar på test på Liams iPad.
+
+## v17.1 – Spelytan fastnade i stående format på iPad (2026-12-11)
+- Första testet på Liams iPad: allt fungerade, men spelytan täckte bara ~75 % av bredden (768 av 1024). Spelet hade startat med iPaden stående, och Safari på iOS skickar resize-händelsen innan den nya bredden är satt. Knapparna (HTML) hamnade rätt, canvasen inte.
+- Rättning: spelet kontrollerar varje bildruta att spelytan har samma storlek som fönstret och räknar om annars. Lyssnar även på orientationchange och visualViewport.
 

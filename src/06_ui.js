@@ -604,7 +604,7 @@ function loop(now) {
     PERF.heap = heap;
     const js0 = performance.now();
     if ((G.T || G.mode === 'city' || G.mode === 'build') && !G.paused && G.mode !== 'done') { trackTime(dt); const n = 3; for (let k = 0; k < n; k++) update(dt / n); }
-    touchTick(); render();
+    checkViewport(); touchTick(); render();
     PERF.lastJs = performance.now() - js0; if (live) PERF.js += PERF.lastJs;
     if (curScreen === 'driver') for (const p of previewCanvases) if (p.kind === 'car') { const c = p.el.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, p.el.width, p.el.height); const f = document.activeElement === p.btn; const pd = playerData(); const d = styledCar(p.i, pd.equip.paint, pd.equip.sticker); c.save(); c.translate(128, 150); c.scale(1.75, 1.75); drawCarFront(c, d, t + p.i * 0.37, { speed: f ? 1.2 : 0, still: !f, boost: f }); c.restore(); /* liten bild ovanifrån i hörnet: så ser bilen ut på banan */ c.save(); c.fillStyle = 'rgba(255,255,255,0.75)'; c.beginPath(); c.arc(34, 34, 28, 0, TAU); c.fill(); c.translate(34, 34); c.rotate(-Math.PI / 2); c.scale(0.62, 0.62); drawCar(c, d, t); c.restore(); }
     if (curScreen === 'track') for (const p of previewCanvases) if (p.kind === 'track' && !p.drawn) { drawTrackPreview(p.el, p.def); p.drawn = true; }
