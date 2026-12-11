@@ -248,6 +248,59 @@ const FRONT_CARS = {
     const on = Math.floor(t * 4) % 2; for (const s of [-1, 1]) { const lit = on ^ (s > 0); K.box(26, 30, s * 11 - 2, s * 11 + 2, 30 + b, 33 + b, lit ? '#ffd54f' : d.accent2 || '#ffb300'); if (lit) K.glow(28, s * 11, 33 + b, 12, '#ffb300', 0.7); }
     K.wheel(-26, 17, 8, 6, w, '#b0bec5'); K.wheel(-12, 17, 8, 6, w, '#b0bec5'); K.wheel(24, 17, 8, 6, w, '#b0bec5');
   },
+  truck(K, d, w, b, t) { // LÅNGTRADAREN (design: Liam) – blå hytt med takräcke, vitt släp med racerbana, raketer bak, alla hjul på fjädrar
+    const c = K.c, B = b + 5, BL = fvHex(d.color), DB = fvHex(d.dark), WH = d.accent2 || '#f4f4f2', AX = [40, 28, 0, -16, -34];
+    const spring = (x, y, z0, z1) => { c.strokeStyle = '#b0bec5'; c.lineWidth = 1.6; c.beginPath(); for (let k = 0; k <= 8; k++) { const p = fvP(x + (k % 2 ? 2.2 : -2.2), y, z0 + (z1 - z0) * k / 8); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); };
+    // raketerna bak
+    for (const y of [-8, 8]) { K.box(-59, -52, y - 4.5, y + 4.5, 18 + B, 26 + B, '#9e9e9e'); K.box(-58, -56.6, y - 4.1, y + 4.1, 18 + B, 26.1 + B, '#fdd835'); K.box(-55.4, -54.2, y - 4.1, y + 4.1, 18 + B, 26.1 + B, '#e53935'); K.box(-53.4, -52.4, y - 4.1, y + 4.1, 18 + B, 26.1 + B, '#ff9800'); }
+    // bortre hjul och fjädrar
+    for (const x of AX) { const r = x > 20 ? 7 : 6; spring(x, -12, r, 12 + B); K.wheel(x, -13, r, 5, w); }
+    // släpet med racerbanan på sidan
+    K.box(-52, 16, -15, 15, 12 + B, 44 + B, WH, { top: '#ffffff' });
+    for (let x = -46; x < 16; x += 8) K.line([x, 15.05, 13 + B], [x, 15.05, 43 + B], 'rgba(0,0,0,0.06)', 1);
+    paintTrack(c, (u, v) => fvP(-18 + u * 29, 15.1, 28 + B - v * 14), 2.6);
+    // slangen
+    { c.strokeStyle = '#616161'; c.lineWidth = 2.4; const p0 = fvP(16, -4, 22 + B), p1 = fvP(19, -6, 30 + B), p2 = fvP(22, -4, 27 + B); c.beginPath(); c.moveTo(p0[0], p0[1]); c.quadraticCurveTo(p1[0], p1[1], p2[0], p2[1]); c.stroke(); }
+    // hytten
+    K.hull([20, 48, -14, 14], [22, 46.5, -13, 13], 12 + B, 33 + B, BL, { top: shade(BL, 1.15) });
+    K.poly([[22, -12, 33 + B], [22, 12, 33 + B], [17.5, 12, 43 + B], [17.5, -12, 43 + B]], DB, 'rgba(0,0,0,0.4)'); // blå vindavvisare
+    K.box(25, 40, -11, 11, 33 + B, 34.6 + B, '#ffffff'); for (let x = 27; x < 40; x += 3) K.line([x, -11, 34.8 + B], [x, 11, 34.8 + B], '#90a4ae', 1.1); // takräcke
+    K.poly([[48.05, -11, 21 + B], [48.05, 11, 21 + B], [46.6, 11, 31 + B], [46.6, -11, 31 + B]], '#bbdefb', 'rgba(0,0,0,0.45)'); // vindruta
+    K.poly([[34, 14.05, 21 + B], [44, 14.05, 21 + B], [44, 14.05, 30 + B], [34, 14.05, 30 + B]], '#bbdefb', 'rgba(0,0,0,0.45)'); // sidoruta
+    { const p = fvP(40, 14.2, 25 + B); c.fillStyle = '#ffcc80'; c.beginPath(); c.arc(p[0], p[1], 2.6, 0, TAU); c.fill(); c.fillStyle = '#5d4037'; c.beginPath(); c.arc(p[0], p[1] - 1, 2.7, Math.PI, TAU); c.fill(); }
+    K.box(42, 45, -14, -11, 33 + B, 40 + B, '#455a64'); // avgasrör
+    for (const y of [-10, 10]) K.disk('x', 48.2, y, 16 + B, 2.2, '#fff59d', '#9e9e9e');
+    K.poly([[48.1, -6, 13.5 + B], [48.1, 6, 13.5 + B], [48.1, 6, 18 + B], [48.1, -6, 18 + B]], '#cfd8dc', 'rgba(0,0,0,0.4)'); // grill
+    // närmre hjul och fjädrar
+    for (const x of AX) { const r = x > 20 ? 7 : 6; spring(x, 13, r, 12 + B); K.wheel(x, 14, r, 5, w); }
+  },
+  blocky(K, d, w, b, t) { // KLOSSBILEN (design: Liam) – allt i klossar, plusformade hjul på trappstag och raka stänger, blå lampa, två klosshuvuden i fönstren
+    const c = K.c, ST = '#8a8a8a', LT = '#a8a8a8';
+    const plus = (x, y, zc, r, ang) => { const a = r * 0.42, L = [[-a, -r], [a, -r], [a, -a], [r, -a], [r, a], [a, a], [a, r], [-a, r], [-a, a], [-r, a], [-r, -a], [-a, -a]], ca = Math.cos(ang), sa = Math.sin(ang);
+      const P = (yy) => L.map(([u, v]) => [x + u * ca - v * sa, yy, zc + u * sa + v * ca]); K.poly(P(y), '#000000', null); K.poly(P(y + (y > 0 ? 3.5 : -3.5)), '#151515', 'rgba(255,255,255,0.15)', 0.8); K.box(x - 1.5, x + 1.5, y + (y > 0 ? 3.6 : -3.7), y + (y > 0 ? 3.7 : -3.6), zc - 1.5, zc + 1.5, '#9e9e9e'); };
+    const ang = Math.round((w * 0.6) / (Math.PI / 8)) * (Math.PI / 8); // hjulen snurrar i små ryck – som pixlar
+    const strut = (x, y, stair) => { c.strokeStyle = '#757575'; c.lineWidth = 1.8; c.beginPath(); const pts = stair ? [[0, 20], [0, 17], [2.5, 17], [2.5, 14], [0, 14], [0, 11], [2.5, 11], [2.5, 8]] : [[0, 20], [0, 8]]; pts.forEach(([dx, z], i) => { const p = fvP(x + dx, y, z + (z === 20 ? b : 0)); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); }); c.stroke(); };
+    // bortre hjul
+    strut(24, -12, true); strut(-24, -12, false); plus(24, -13, 7, 7, ang); plus(-24, -13, 7, 7, ang + 0.4);
+    // kroppen: grå stenklossar
+    K.box(-34, 34, -15, 15, 20 + b, 30 + b, ST, { top: '#9a9a9a' });
+    for (let i = 0; i < 17; i++) for (let j = 0; j < 3; j++) { const h = ((i * 73 + j * 151) % 17) / 17; if (h > 0.45) K.poly([[-34 + i * 4, 15.06, 20 + j * 3.33 + b], [-30 + i * 4, 15.06, 20 + j * 3.33 + b], [-30 + i * 4, 15.06, 23.33 + j * 3.33 + b], [-34 + i * 4, 15.06, 23.33 + j * 3.33 + b]], h > 0.8 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.12)', null); }
+    // hytten (trappsteg bak) med två fönster
+    K.box(-24, -14, -12, 12, 30 + b, 36 + b, LT);
+    K.box(-14, 16, -12, 12, 30 + b, 42 + b, LT, { top: '#bdbdbd' });
+    for (const x0 of [-10, 2]) {
+      K.poly([[x0, 12.06, 32 + b], [x0 + 8, 12.06, 32 + b], [x0 + 8, 12.06, 40.5 + b], [x0, 12.06, 40.5 + b]], '#4fc3f7', '#2b2b2b', 1);
+      K.poly([[x0 + 0.6, 12.1, 32.4 + b], [x0 + 6, 12.1, 32.4 + b], [x0 + 6, 12.1, 36.6 + b], [x0 + 0.6, 12.1, 36.6 + b]], d.accent2 || '#8d5a3b', null); // klosshuvud
+      K.poly([[x0 + 3.6, 12.14, 35 + b], [x0 + 4.8, 12.14, 35 + b], [x0 + 4.8, 12.14, 36 + b], [x0 + 3.6, 12.14, 36 + b]], '#ffffff', null);
+      K.poly([[x0 + 4.2, 12.16, 35 + b], [x0 + 4.8, 12.16, 35 + b], [x0 + 4.8, 12.16, 35.6 + b], [x0 + 4.2, 12.16, 35.6 + b]], '#111', null);
+    }
+    // blå lampkloss som blinkar
+    const on = (t * 2) % 1 < 0.6; K.box(17, 22, -10, -4, 30 + b, 38 + b, on ? '#4fc3f7' : '#1565c0'); if (on) K.glow(19.5, -7, 38 + b, 9, '#4fc3f7', 0.5);
+    // fronten: fyrkantiga lampor
+    for (const y of [-11, 11]) K.poly([[34.06, y - 2, 25 + b], [34.06, y + 2, 25 + b], [34.06, y + 2, 28 + b], [34.06, y - 2, 28 + b]], '#fff59d', '#2b2b2b', 0.8);
+    // närmre hjul
+    strut(24, 13, true); strut(-24, 13, false); plus(24, 14, 7, 7, ang); plus(-24, 14, 7, 7, ang + 0.4);
+  },
   shark(K, d, w, b, t) { // HAJBILEN (design: Liam) – haj-ubåt på fjädrande hjul, blodröd mun, cockpit, ögonfransar och en trappa till ingången
     const c = K.c, G1 = fvHex(d.color), DK = fvHex(d.dark), BELLY = d.accent2 || '#eef3f6', wag = Math.sin(t * 7) * 4;
     const spring = (x, y, z0, z1) => { c.strokeStyle = '#b0bec5'; c.lineWidth = 1.8; c.beginPath(); for (let k = 0; k <= 8; k++) { const p = fvP(x + (k % 2 ? 2.6 : -2.6), y, z0 + (z1 - z0) * k / 8); k ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.stroke(); };
@@ -350,11 +403,13 @@ function drawCarFront(ctx, d, time, o = {}) {
     const ex = d.type === 'rc' ? fvP(-42, 0, 15) : d.type === 'recycle' ? fvP(14, -10.5, 45) : d.type === 'robo' ? fvP(-30, 0, 9) : fvP(-34, 8, 9);
     if (d.trail === 'fire') { for (const s of [-8, 0, 8]) { const q = fvP(-43, s, 15.5); fvPuffs(ctx, t + s, q[0], q[1], { n: 7, fire: true, len: o.boost ? 60 : 40, r0: 3, r1: o.boost ? 9 : 6, a: 0.95, rate: 2.4, spread: 3, rise: 2 }); } }
     else if (d.trail === 'bio') fvPuffs(ctx, t, ex[0], ex[1], { n: 8, col: ['#9ccc65', '#aed581', '#66bb6a'], len: 50, r0: 3, r1: 9, a: 0.75, rate: 0.9, spread: 8, rise: 16, leaf: true });
+    else if (d.trail === 'smoke') { const q = fvP(43.5, -12.5, 46); fvPuffs(ctx, t, q[0], q[1], { n: 6, col: ['#616161', '#757575', '#9e9e9e'], len: 44, r0: 2.5, r1: 8, a: 0.6, rate: 1.2, spread: 5, rise: 20 }); for (const y of [-8, 8]) { const r = fvP(-61, y, 27 + b); fvPuffs(ctx, t + y, r[0], r[1], { n: 6, fire: true, len: o.boost ? 64 : 30, r0: 2.5, r1: o.boost ? 8 : 5, a: 0.95, rate: 2.4, spread: 2.5, rise: 1 }); } }
+    else if (d.trail === 'blocks') { const q = fvP(-36, 6, 22); for (let k = 0; k < 6; k++) { const ph = (t * 1.3 + k / 6) % 1, s = 2 + ph * 4; ctx.globalAlpha = 0.85 * (1 - ph); ctx.fillStyle = ['#8a8a8a', '#8d5a3b', '#6aa84f', '#a8a8a8'][k % 4]; ctx.save(); ctx.translate(q[0] - ph * 40 - (k % 3) * 3, q[1] - ph * 10 + Math.sin(k * 7) * 6 * ph); ctx.rotate(ph * 2 + k); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); } ctx.globalAlpha = 1; }
     else if (d.trail === 'bubbles') { const q = fvP(-50, 2, 26); fvPuffs(ctx, t, q[0], q[1], { n: 8, col: ['rgba(225,245,254,0.9)', 'rgba(129,212,250,0.9)'], len: 40, r0: 1.5, r1: 4.5, a: 0.85, rate: 1.1, spread: 7, rise: 22 }); }
     else if (d.trail === 'mist') { for (const s of [-1, 1]) { const q = fvP(-30, s * 20, 1); fvPuffs(ctx, t + s, q[0], q[1], { n: 8, col: ['#e1f5fe', '#ffffff', '#b3e5fc'], len: 50, r0: 3, r1: 10, a: 0.6, rate: 1.8 * sp, spread: 9, rise: 3 }); } const q = fvP(-42, 0, 24); fvPuffs(ctx, t, q[0], q[1], { n: 5, col: '#eceff1', len: 34, r0: 2, r1: 6, a: 0.3, rate: 2.4, spread: 10, rise: 0 }); }
     else if (d.type === 'robo') fvPuffs(ctx, t, ex[0], ex[1], { n: 6, col: [d.accent || '#27e6ff', '#e0f7fa'], len: 40, r0: 2, r1: 5, a: 0.7, rate: 2.2, spread: 2, rise: 0 });
     else if (d.type !== 'tub') fvPuffs(ctx, t, ex[0], ex[1], { n: 5, col: '#cfd8dc', len: 30, r0: 1.5, r1: 4.5, a: 0.35, rate: 1.3, rise: 5 });
-    if (o.boost && d.trail !== 'fire') { const q = fvP(-36, 0, 12); fvPuffs(ctx, t, q[0], q[1], { n: 8, fire: true, len: 55, r0: 3, r1: 8, a: 0.9, rate: 2.6, spread: 4, rise: 1 }); }
+    if (o.boost && d.trail !== 'fire' && d.trail !== 'smoke') { const q = fvP(-36, 0, 12); fvPuffs(ctx, t, q[0], q[1], { n: 8, fire: true, len: 55, r0: 3, r1: 8, a: 0.9, rate: 2.6, spread: 4, rise: 1 }); }
   }
   ctx.lineJoin = 'round'; fn(K, d, w, b, t);
 }

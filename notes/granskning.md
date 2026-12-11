@@ -1,4 +1,4 @@
-# TURBO-RACE – granskning och färdplan (uppdaterad 2026-11-21, v16.13)
+# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v16.14)
 
 Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 år) sker utan att barnet tänker på det.
 
@@ -71,6 +71,12 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 - **Turneringen sparas automatiskt** i början av varje lopp och efter varje målgång. Klickar man TURNERING med en ofärdig turnering får man välja ▶ FORTSÄTT (bana X av 7, poäng hittills) eller NY TURNERING. Hubben visar en PÅGÅR-etikett. Avbryts ett lopp mitt i börjar man om just det loppet nästa gång – poängen från tidigare banor finns kvar.
 - Testat hela vägen: skapa spelare → turnering → lopp 1 → Esc mitt i lopp 2 → spara → töm webbläsaren → ladda filen → fortsätt → lopp 2 räknas vidare på rätt poäng.
 - Detta är förberedelsen för att flytta spelet till GitHub Pages (profilen flyttas med en sparfil).
+
+## v16.14 – Liams långtradare och klossbil (2026-12-11)
+- **LÅNGTRADAREN** (design: Liam): blå hytt med vit takräcke, blå vindavvisare och avgasrör, en slang till släpet, alla hjul på spiralfjädrar (2 axlar på hytten, 3 på släpet). Vitt släp med en gul racerbana målad på sidan/taket – spelarens senaste egna bana från banbyggaren, annars banan från Liams teckning. Två raketer bak (gul, grå, röd, orange) som sprutar eld, mer vid turbo. Rök ur avgasröret.
+- **KLOSSBILEN** (design: Liam, hans "Minecraft-bil"): allt i grå stenklossar, hytt med trappsteg bak, två fönster med blå himmel och bruna klosshuvuden, blinkande blå lampkloss, plusformade kantiga hjul som snurrar i små ryck, trappstegsstag fram och raka stänger bak. Tappar små klossar bakom sig. Namnet är KLOSSBILEN (inte varumärket) och stilen är egen kloss-stil, inga figurer från spelet.
+- Båda ritade ovanifrån och snett framifrån. Lika snabba som alla andra bilar (inga särskilda förmågor).
+- Bilder: `tests/render_cars_closeup.py "['langtradare','kloss']" nya_bilar.png`.
 
 ## v16.13 – Liams vattenfarkoster: Hajbilen och Svävaren (2026-11-21)
 - **HAJBILEN** (design: Liam): ubåt på hjul som liknar en haj – blodröd mun med vassa tänder, cockpit med förare, öga med ögonfransar, ryggfena, viftande stjärtfena, hjul på fjädrar (stora fram, små bak) och en trappa till ingången under magen. Bubblor bakom.

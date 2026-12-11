@@ -18,6 +18,8 @@ const DRIVERS = [
   // Liams vattenfarkoster: kör som vanliga bilar men är extra bra i vatten (pölar, saft, floden i Turbostaden, vågramper)
   { id: 'haj', name: 'HAJBILEN', say: 'Hajbilen. En ubåt på hjul som ser ut som en haj. Den älskar vatten!', color: '#8e9cab', dark: '#5d6b7a', accent: '#c62828', accent2: '#eef3f6', type: 'shark', trail: 'bubbles', water: 'sub', by: 'LIAM' },
   { id: 'svavare', name: 'SVÄVAREN', say: 'Svävaren. Den svävar över vatten, is och sand. Och fiskar samtidigt!', color: '#e53935', dark: '#b71c1c', accent: '#fdd835', accent2: '#fb8c00', type: 'hover', trail: 'mist', water: 'hover', by: 'LIAM' },
+  { id: 'langtradare', name: 'LÅNGTRADAREN', say: 'Långtradaren. En jättelång lastbil med en racerbana på släpet och raketer där bak!', color: '#1e88e5', dark: '#0d47a1', accent: '#fdd835', accent2: '#f4f4f2', type: 'truck', trail: 'smoke', by: 'LIAM' },
+  { id: 'kloss', name: 'KLOSSBILEN', say: 'Klossbilen. Allt är byggt av klossar. Till och med hjulen är fyrkantiga!', color: '#8a8a8a', dark: '#5e5e5e', accent: '#29b6f6', accent2: '#8d5a3b', type: 'blocky', trail: 'blocks', by: 'LIAM' },
 ];
 
 // fiskekrok (silver J med hulling); spetsen pekar i riktningen a
@@ -26,6 +28,32 @@ function hookShape(ctx, x, y, a, sc) {
   ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 0); ctx.arc(7, 4, 4, -Math.PI / 2, Math.PI * 0.75); ctx.stroke();
   ctx.strokeStyle = '#cfd8dc'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(7, 0); ctx.arc(7, 4, 4, -Math.PI / 2, Math.PI * 0.75); ctx.stroke();
   ctx.fillStyle = '#cfd8dc'; ctx.beginPath(); ctx.moveTo(4, 6.5); ctx.lineTo(3, 3); ctx.lineTo(6, 5); ctx.closePath(); ctx.fill(); ctx.lineCap = 'butt'; ctx.restore();
+}
+// spiralfjäder (Liam ritar hjul på fjädrar)
+function coilSpring(ctx, x, y0, y1, col) { ctx.strokeStyle = col || '#b0bec5'; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(x, y0); for (let k = 1; k <= 6; k++) ctx.lineTo(x + (k % 2 ? 3 : -3), y0 + (y1 - y0) * k / 6); ctx.stroke(); }
+// Racerbanan som är målad på långtradarens släp: spelarens senaste egna bana, annars Liams bana från teckningen
+const TRUCK_TRACK_DEFAULT = [[-0.85, 0.55], [0.55, 0.6], [0.85, 0.35], [0.9, -0.25], [0.7, -0.78], [0.45, -0.72], [0.35, -0.35], [0.1, -0.22], [-0.3, -0.3], [-0.28, -0.05], [0.15, 0.05], [0.2, 0.25], [-0.55, 0.2], [-0.9, 0.3]];
+let _truckShape = { key: null, pts: TRUCK_TRACK_DEFAULT };
+function truckTrackShape() {
+  try {
+    const L = typeof myTracks === 'function' && typeof PROF !== 'undefined' ? myTracks() : [], ct = L[L.length - 1];
+    const key = ct ? ct.id + ':' + ct.at : 'default'; if (_truckShape.key === key) return _truckShape.pts;
+    let pts = TRUCK_TRACK_DEFAULT;
+    if (ct) { const P = customDef(ct).pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const s = 2 / Math.max(x1 - x0, (y1 - y0) * 2.2, 1); pts = P.filter((_, i) => i % 2 === 0).map(([x, y]) => [(x - (x0 + x1) / 2) * s, (y - (y0 + y1) / 2) * s * 2.2]); }
+    _truckShape = { key, pts }; return pts;
+  } catch (e) { return TRUCK_TRACK_DEFAULT; }
+}
+// ritar banan (gul, som på teckningen) via en avbildning (u,v) -> skärm
+function paintTrack(ctx, map, lw) {
+  const P = truckTrackShape().map(([u, v]) => map(u, v)), n = P.length;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const [col, w] of [['rgba(120,90,0,0.35)', lw * 1.8], ['#fdd835', lw]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const a = P[i % n], b = P[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (!i) ctx.moveTo(m[0], m[1]); else ctx.quadraticCurveTo(a[0], a[1], m[0], m[1]); }
+    ctx.closePath(); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
 }
 function shade2(c) { return c.startsWith('#') ? shade(c, 1.18) : c; }
 function wheel(ctx, x, y, w, h) { ctx.fillStyle = '#1a1a1a'; rr(ctx, x - w / 2, y - h / 2, w, h, Math.min(w, h) * 0.35); ctx.fill(); ctx.fillStyle = '#444'; ctx.fillRect(x - w / 2 + 2, y - 1, w - 4, 2); }
@@ -313,6 +341,52 @@ function drawCarBase(ctx, d, time, o = {}) {
       // blinkande orange varningsljus
       const on = Math.floor(time * 4) % 2; for (const s of [-1, 1]) { ctx.shadowColor = '#ffb300'; ctx.shadowBlur = (on ^ (s > 0)) ? 12 : 0; ctx.fillStyle = (on ^ (s > 0)) ? '#ffd54f' : (d.accent2 || '#ffb300'); ctx.beginPath(); ctx.arc(20, s * 11, 3, 0, TAU); ctx.fill(); } ctx.shadowBlur = 0;
       ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(38, -12, 2.4, 0, TAU); ctx.arc(38, 12, 2.4, 0, TAU); ctx.fill();
+      break;
+    }
+    case 'truck': { // LÅNGTRADAREN – ritad av Liam: blå hytt, vitt släp med en racerbana, raketer bak och alla hjul på fjädrar
+      for (const x of [47, 31, -8, -27, -46]) { const big = x > 20; for (const s of [-1, 1]) coilSpring(ctx, x, s * 15, s * 19); wheel(ctx, x, -22, big ? 14 : 12, 7); wheel(ctx, x, 22, big ? 14 : 12, 7); }
+      ctx.strokeStyle = outline; ctx.lineWidth = 2;
+      // raketer bak (gul, grå, röd, orange – som på teckningen) med eld
+      for (const s of [-1, 1]) {
+        const fl = (o.boost ? 26 : 9) + (o.noFx ? 0 : Math.random() * 6);
+        ctx.fillStyle = '#ff9800'; ctx.beginPath(); ctx.moveTo(-72, s * 10 - 4); ctx.lineTo(-72 - fl, s * 10); ctx.lineTo(-72, s * 10 + 4); ctx.fill();
+        ctx.fillStyle = '#fff59d'; ctx.beginPath(); ctx.moveTo(-72, s * 10 - 2); ctx.lineTo(-72 - fl * 0.55, s * 10); ctx.lineTo(-72, s * 10 + 2); ctx.fill();
+        ctx.fillStyle = '#9e9e9e'; rr(ctx, -73, s * 10 - 5, 11, 10, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fdd835'; ctx.fillRect(-71, s * 10 - 5, 2.5, 10); ctx.fillStyle = '#e53935'; ctx.fillRect(-67, s * 10 - 5, 2.5, 10); ctx.fillStyle = '#ff9800'; ctx.fillRect(-64.5, s * 10 - 5, 2, 10);
+      }
+      // släpet med racerbanan på taket
+      ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.fillStyle = d.accent2 || '#f4f4f2'; rr(ctx, -64, -19, 80, 38, 4); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)'; ctx.lineWidth = 1; for (let x = -56; x < 14; x += 9) { ctx.beginPath(); ctx.moveTo(x, -18); ctx.lineTo(x, 18); ctx.stroke(); }
+      paintTrack(ctx, (u, v) => [-24 + u * 34, v * 13.5], 3);
+      // slangen mellan hytt och släp
+      ctx.strokeStyle = '#616161'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(15, -8); ctx.quadraticCurveTo(19, -14, 23, -9); ctx.stroke();
+      // hytten
+      ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.fillStyle = d.color; rr(ctx, 20, -17, 37, 34, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = d.dark; ctx.beginPath(); ctx.moveTo(19, -15); ctx.lineTo(27, -11); ctx.lineTo(27, 11); ctx.lineTo(19, 15); ctx.closePath(); ctx.fill(); ctx.stroke(); // blå vindavvisare
+      ctx.fillStyle = '#ffffff'; rr(ctx, 28, -12, 15, 24, 2); ctx.fill(); ctx.strokeStyle = '#90a4ae'; ctx.lineWidth = 1.2; for (let x = 31; x < 43; x += 3) { ctx.beginPath(); ctx.moveTo(x, -12); ctx.lineTo(x, 12); ctx.stroke(); } // takräcke
+      ctx.fillStyle = '#bbdefb'; ctx.strokeStyle = outline; ctx.lineWidth = 1.5; rr(ctx, 46, -14, 7, 28, 2); ctx.fill(); ctx.stroke(); // vindruta
+      ctx.fillStyle = '#455a64'; ctx.beginPath(); ctx.arc(45, -15, 2.6, 0, TAU); ctx.fill(); // avgasrör
+      ctx.fillStyle = '#fff59d'; ctx.fillRect(55, -14, 3, 5); ctx.fillRect(55, 9, 3, 5);
+      break;
+    }
+    case 'blocky': { // KLOSSBILEN – ritad av Liam: allt i klossar, kantiga hjul, blå lampa, två passagerare i fönstren
+      const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+      // stag: framåt trappsteg, bakåt raka stänger
+      ctx.strokeStyle = '#757575'; ctx.lineWidth = 2;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(23, s * 15); ctx.lineTo(23, s * 17); ctx.lineTo(26, s * 17); ctx.lineTo(26, s * 19); ctx.lineTo(23, s * 19); ctx.lineTo(23, s * 21); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-22, s * 15); ctx.lineTo(-22, s * 21); ctx.stroke(); }
+      // kantiga hjul (svarta pixlar med "trappkanter")
+      const roll = o.noFx ? 0 : Math.floor(time * 10) % 2;
+      for (const [x, s] of [[24, -1], [24, 1], [-22, -1], [-22, 1]]) { const y = s * 24; px(x - 8, y - 5, 16, 10, '#151515'); px(x - 6, y - 7, 12, 14, '#151515'); px(x - 2 + roll * 2, y - 2, 3, 4, '#9e9e9e'); }
+      // kroppen: stenklossar i olika grått
+      for (let i = 0; i < 16; i++) for (let j = 0; j < 8; j++) { const h = ((i * 73 + j * 151) % 17) / 17; px(-32 + i * 4, -16 + j * 4, 4.2, 4.2, h < 0.3 ? '#7a7a7a' : h < 0.6 ? '#8a8a8a' : h < 0.85 ? '#9a9a9a' : '#6a6a6a'); }
+      ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2; ctx.strokeRect(-32, -16, 64, 32);
+      // hytten (ljusare klossar) med två takfönster: blå himmel + bruna klosshuvuden
+      for (let i = 0; i < 7; i++) for (let j = 0; j < 6; j++) { const h = ((i * 37 + j * 91) % 13) / 13; px(-14 + i * 4, -12 + j * 4, 4.2, 4.2, h < 0.5 ? '#a8a8a8' : '#b6b6b6'); }
+      ctx.strokeStyle = '#2b2b2b'; ctx.strokeRect(-14, -12, 28, 24);
+      for (const y of [-9, 1]) { px(-8, y, 12, 8, '#4fc3f7'); px(-8, y + 3, 7, 5, '#8d5a3b'); px(-5, y + 4, 2, 2, '#fff'); px(-4, y + 4, 1, 1, '#111'); ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 1.2; ctx.strokeRect(-8, y, 12, 8); }
+      // blå lampkloss fram (blinkar)
+      const on = o.noFx || (time * 2) % 1 < 0.6; px(22, -14, 7, 7, on ? '#4fc3f7' : '#1565c0'); px(23, -13, 2.5, 2.5, 'rgba(255,255,255,0.7)'); ctx.strokeRect(22, -14, 7, 7);
+      px(30, -13, 2, 5, '#fff59d'); px(30, 8, 2, 5, '#fff59d');
       break;
     }
     case 'shark': { // HAJBILEN – ritad av Liam: ubåt som liknar en haj, blodröd mun med vassa tänder, cockpit, ögonfransar, hjul på fjädrar

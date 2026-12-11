@@ -553,6 +553,14 @@ function carTrail(c, dt) {
     c.fartT = (c.fartT == null ? 3 + Math.random() * 4 : c.fartT) - 0.05;
     if (c.fartT <= 0 && sp > 60) { c.fartT = 6 + Math.random() * 6; for (let k = 0; k < 12; k++) { const a = c.a + Math.PI + (Math.random() - 0.5) * 1.1, v = 90 + Math.random() * 170; const [fx, fy] = back(-44, (Math.random() - 0.5) * 12); G.parts.push({ x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.6, max: 0.6, size: 15 + Math.random() * 8, type: 'flame' }); }
       if (c.isPlayer) { addText(c.x - ca * 60, c.y - sa * 60, 'PRUTT! 🔥', '#ffab40'); if (SETTINGS.sfx) Snd.horn('prutt'); } }
+  } else if (tr === 'smoke') { // Långtradaren: rök ur avgasröret, eld ur raketerna när det går fort
+    c.trailT = sp > 40 ? 0.09 : 0.35;
+    const [x, y] = back(45, -15); G.parts.push({ x, y, vx: -ca * 40 + (Math.random() - 0.5) * 30, vy: -sa * 40 + (Math.random() - 0.5) * 30, life: 0.8, max: 0.8, size: 6 + Math.random() * 5, color: Math.random() < 0.5 ? '#616161' : '#8d8d8d', type: 'puff' });
+    if (sp > 200 || c.boost > 0) for (const s of [-10, 10]) { const [fx, fy] = back(-74, s); G.parts.push({ x: fx, y: fy, vx: -ca * 160 + (Math.random() - 0.5) * 40, vy: -sa * 160 + (Math.random() - 0.5) * 40, life: 0.32, max: 0.32, size: c.boost > 0 ? 9 : 6, type: 'flame' }); }
+  } else if (tr === 'blocks') { // Klossbilen: små klossar ramlar av bakom
+    if (sp < 40) { c.trailT = 0.3; return; }
+    c.trailT = 0.11;
+    const [x, y] = back(-34, (Math.random() - 0.5) * 24); G.parts.push({ x, y, vx: -ca * 60 + (Math.random() - 0.5) * 60, vy: -sa * 60 + (Math.random() - 0.5) * 60, life: 0.7, max: 0.7, size: 5 + Math.random() * 4, rot: Math.random() * TAU, color: ['#8a8a8a', '#8d5a3b', '#6aa84f', '#a8a8a8'][Math.floor(Math.random() * 4)], type: 'block' });
   } else if (tr === 'bubbles') { // Hajbilen: bubblor (många i vatten)
     c.trailT = c.wet ? 0.03 : sp > 40 ? 0.22 : 0.5;
     const [x, y] = back(-46, (Math.random() - 0.5) * 12);
@@ -758,6 +766,7 @@ function drawParts(ctx) {
     const f = p.life / p.max;
     if (p.type === 'dot') { ctx.globalAlpha = f; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.5 + f * 0.5), 0, TAU); ctx.fill(); }
     else if (p.type === 'flame') { const e = 1 - f; ctx.globalAlpha = Math.min(1, f * 1.6); ctx.fillStyle = e < 0.25 ? '#fff59d' : e < 0.5 ? '#ffb300' : e < 0.75 ? '#ff5722' : 'rgba(90,60,50,0.6)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (0.6 + e * 0.8), 0, TAU); ctx.fill(); }
+    else if (p.type === 'block') { ctx.globalAlpha = Math.min(1, f * 1.8); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot + (1 - f) * 3); ctx.fillStyle = p.color; ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.strokeRect(-p.size / 2, -p.size / 2, p.size, p.size); ctx.restore(); }
     else if (p.type === 'leaf') { ctx.globalAlpha = Math.min(1, f * 2); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.5, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#33691e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0); ctx.stroke(); ctx.restore(); }
     else if (p.type === 'puff') { ctx.globalAlpha = f * 0.7; ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1.6 - f), 0, TAU); ctx.fill(); }
     else if (p.type === 'ring') { ctx.globalAlpha = f; ctx.strokeStyle = p.color; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * (1.5 - f), 0, TAU); ctx.stroke(); }
