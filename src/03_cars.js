@@ -20,8 +20,8 @@ const DRIVERS = [
   { id: 'svavare', name: 'SVÄVAREN', say: 'Svävaren. Den svävar över vatten, is och sand. Och fiskar samtidigt!', color: '#e53935', dark: '#b71c1c', accent: '#fdd835', accent2: '#fb8c00', type: 'hover', trail: 'mist', water: 'hover', by: 'LIAM' },
   { id: 'langtradare', name: 'LÅNGTRADAREN', say: 'Långtradaren. En jättelång lastbil med en racerbana på släpet och raketer där bak!', color: '#1e88e5', dark: '#0d47a1', accent: '#fdd835', accent2: '#f4f4f2', type: 'truck', trail: 'smoke', by: 'LIAM' },
   { id: 'kloss', name: 'KLOSSBILEN', say: 'Klossbilen. Allt är byggt av klossar. Till och med hjulen är fyrkantiga!', color: '#8a8a8a', dark: '#5e5e5e', accent: '#29b6f6', accent2: '#8d5a3b', type: 'blocky', trail: 'blocks', by: 'LIAM' },
-  { id: 'artraket', name: 'ÄRTRAKETEN', say: 'Ärtraketen. Två raketer där bak och två ärtkanoner där fram. Ät dina grönsaker!', color: '#2e8b45', dark: '#1d5f2f', accent: '#9ccc3c', accent2: '#1e88e5', type: 'combat', trail: 'rockets', by: 'LIAM' },
-  { id: 'blixtvinge', name: 'BLIXTVINGEN', say: 'Blixtvingen. Den svävar på blixtar och har vingar i alla färger!', color: '#8d949b', dark: '#5f666d', accent: '#fbc02d', accent2: '#1e88e5', type: 'wing', trail: 'rockets', by: 'LUKAS' },
+  { id: 'artraket', name: 'ÄRTRAKETEN', say: 'Ärtraketen. Skjut ärtor på de andra! Ät dina grönsaker!', color: '#2e8b45', dark: '#1d5f2f', accent: '#9ccc3c', accent2: '#1e88e5', type: 'combat', trail: 'rockets', badge: '🟢', by: 'LIAM' },
+  { id: 'blixtvinge', name: 'BLIXTVINGEN', say: 'Blixtvingen. Den svävar på blixtar och hoppar långt. Samla alla färger!', color: '#8d949b', dark: '#5f666d', accent: '#fbc02d', accent2: '#1e88e5', type: 'wing', trail: 'rockets', water: 'zap', badge: '⚡', by: 'LUKAS' },
 ];
 
 // fiskekrok (silver J med hulling); spetsen pekar i riktningen a
@@ -508,8 +508,10 @@ function drawCarBase(ctx, d, time, o = {}) {
         ctx.fillStyle = 'rgba(64,196,255,0.3)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
         const f = Math.floor(time * 14 + x), s = Math.sign(y); ctx.strokeStyle = '#e1f5fe'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x - 6 + (f % 3), y + s * 4); ctx.lineTo(x - 2 - (f % 2) * 2, y + s * 5); ctx.lineTo(x - 5 + (f % 4) * 2, y + s * 9); ctx.moveTo(x + 4, y); ctx.lineTo(x + 3 + (f % 2) * 3, y + s * 5); ctx.lineTo(x + 7, y + s * 8); ctx.stroke();
       }
-      // vingar, bakåtsvepta
+      // vingar, bakåtsvepta (fälls ut i luften)
+      ctx.save(); ctx.scale(1, 1 + 0.4 * (o.air || 0));
       for (const s of [-1, 1]) { poly([[2, s * 14], [-12, s * 30], [-28, s * 31], [-20, s * 14]], B2); poly([[-9.4, s * 27], [-12, s * 30], [-28, s * 31], [-26.4, s * 27]], L2, null); ctx.strokeStyle = '#80d8ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, s * 20); ctx.lineTo(-20, s * 21); ctx.stroke(); }
+      ctx.restore();
       poly([[6, -9], [-32, -7], [-38, -5], [-38, 5], [-32, 7], [6, 9]], '#30363b');
       poly([[-32, -6], [-39, -4.5], [-39, 4.5], [-32, 6]], L2); poly([[-14, -6], [-33, -5], [-33, 5], [-14, 6]], B2);
       ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.6; for (let x = -31; x <= -25; x += 3) { ctx.beginPath(); ctx.moveTo(x, -3.4); ctx.lineTo(x, 3.4); ctx.stroke(); }
@@ -531,6 +533,8 @@ function drawCarBase(ctx, d, time, o = {}) {
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-27, -19, 8, 42);
       poly([[-4, -1.8], [-20, -2.6], [-20, 2.6], [-4, 1.8]], d.dark); poly([[-13, -4], [-17, -20], [-24, -20], [-22, 0], [-24, 20], [-17, 20], [-13, 4]], Y2);
       for (const s of [-1, 1]) poly([[-13, s * 18.5], [-26, s * 18.5], [-28, s * 21.5], [-14, s * 21.5]], B2);
+      // insamlade färger lyser (se 05p_powers.js)
+      if (o.glow) for (const n of o.glow) { const [gx, gy, gc] = { GUL: [-20, 10, '#ffee58'], 'BLÅ': [-15, 25, '#40c4ff'], 'GRÖN': [-18, 14, '#76ff03'], LILA: [1, 14, '#e040fb'], 'RÖD': [-42, 14, '#ff5252'] }[n]; for (const s of [-1, 1]) { ctx.globalAlpha = 0.45 + 0.25 * Math.sin(time * 7 + gx); ctx.fillStyle = gc; ctx.beginPath(); ctx.arc(gx, s * gy, 8, 0, TAU); ctx.fill(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(gx, s * gy, 2.4, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; }
       break;
     }
     case 'police': {
@@ -558,7 +562,9 @@ const ITEM_NAMES = { turbo: 'TURBO', shield: 'SKÖLD', blob: 'KLUMP', ball: 'BOL
 const ITEM_SAY = { turbo: 'Turbo!', shield: 'Sköld!', blob: 'Lavaklump!', ball: 'Studsboll!' };
 function drawItemIcon(ctx, type, s, time) {
   ctx.save(); ctx.scale(s / 100, s / 100);
-  if (type === 'turbo') {
+  if (type.startsWith('pea')) { // ärtkanonens skott: två ärtor, tomma hål när den laddar
+    for (let k = 0; k < 2; k++) { const on = k < +type[3], x = k ? 22 : -22; ctx.fillStyle = on ? '#8bc34a' : 'rgba(0,0,0,0.4)'; ctx.strokeStyle = on ? '#c6ff00' : 'rgba(255,255,255,0.6)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, 0, 19, 0, TAU); ctx.fill(); ctx.stroke(); if (on) { ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.arc(x - 6, -7, 5, 0, TAU); ctx.fill(); } }
+  } else if (type === 'turbo') {
     ctx.fillStyle = '#ff6d00'; ctx.beginPath(); ctx.moveTo(-40, -22); ctx.lineTo(10, -22); ctx.lineTo(10, -38); ctx.lineTo(45, 0); ctx.lineTo(10, 38); ctx.lineTo(10, 22); ctx.lineTo(-40, 22); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffd600'; ctx.beginPath(); ctx.moveTo(-30, -11); ctx.lineTo(14, -11); ctx.lineTo(14, -20); ctx.lineTo(32, 0); ctx.lineTo(14, 20); ctx.lineTo(14, 11); ctx.lineTo(-30, 11); ctx.closePath(); ctx.fill();
   } else if (type === 'shield') {

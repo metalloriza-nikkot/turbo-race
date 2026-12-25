@@ -69,6 +69,7 @@ function startRace(def, opts) {
   G.cam.x = G.player.x; G.cam.y = G.player.y; G.cam.vh = 1000; G.cam.a = G.player.a;
   G.countdown = demo ? 0 : 3.99; G.lastCount = 4;
   G.mode = demo ? 'demo' : 'countdown'; rocketReset(); G.victory = null;
+  resetPowers(T, demo, opts.school);
   G.gift = null; if (!demo && !opts.school) { G.gift = makeGift(); G.mode = 'gift'; }
   G.letters = []; if (!demo && !opts.school) for (const f of [0.18, 0.43, 0.68, 0.9]) { const q = T.at(f, (Math.random() - 0.5) * T.hw * 0.9); G.letters.push({ x: q.x, y: q.y }); } G.paused = false; G.hintT = G.school ? 0 : 7;
   if (!demo) { Snd.music(def.music); }
@@ -151,7 +152,7 @@ function stepCar(c, ctl, dt) {
   let grip = 14, cap = c.cap, acc = ACC, turn = TURN;
   if (c.air <= 0) {
     // vattenfarkoster (Hajbilen, Svävaren) halkar inte i pölar/saft; svävaren svävar dessutom över is och sand
-    const wt = c.d.water, immune = wt && (LIQ[c.surf] || (wt === 'hover' && (c.surf === 'ice' || c.surf === 'sand')));
+    const wt = c.d.water, immune = wt && (LIQ[c.surf] || (wt !== 'sub' && (c.surf === 'ice' || c.surf === 'sand')));
     if (SLIP[c.surf] && !immune) { grip = 1.3; acc *= 0.75; turn *= 0.85; }
     if (c.surf === 'sand' && !immune) cap *= 0.55;
   }
@@ -230,7 +231,7 @@ function stepCar(c, ctl, dt) {
   // hopp över ramper
   for (const r of T.ramps) {
     const a = (r.i - old + N) % N, b = (r.i - c.idx + N) % N;
-    if (dd > 0 && a > 0 && a <= dd && c.fs > 160 && c.air <= 0) { c.airMax = 0.45 + c.fs / 1400; c.air = c.airMax; if (c.isPlayer) Snd.play('jump');
+    if (dd > 0 && a > 0 && a <= dd && c.fs > 160 && c.air <= 0) { c.airMax = (0.45 + c.fs / 1400) * (isWingCar(c) ? 1.35 : 1); c.air = c.airMax; if (c.isPlayer) Snd.play('jump');
       if (r.kind === 'wave' && c.d.water) { giveBoost(c, 1.0, 1.4); c.airMax += 0.15; c.air = c.airMax; splash(c, 14); if (c.isPlayer) addText(c.x, c.y - 30, c.d.water === 'sub' ? 'HAJ-SURF! 🌊' : 'SURF! 🌊', '#4fc3f7'); } }
   }
   // tidigare timers
@@ -282,7 +283,7 @@ function giveBoost(c, t, mul) { if (c.boost <= 0 || mul >= (c.boostMul || 0)) c.
 function tryHop(c) {
   if (!c || c.air > 0 || c.spin > 0 || (c.hopCool || 0) > 0) return false;
   const sp = Math.hypot(c.vx, c.vy); if (sp < 140) { c.vx += Math.cos(c.a) * (140 - sp); c.vy += Math.sin(c.a) * (140 - sp); }
-  c.airMax = 0.62; c.air = c.airMax; c.hopCool = 1.4; Snd.play('jump'); puff(c.x, c.y, 6); if (c.isPlayer) addText(c.x, c.y - 34, 'HOPP!', '#fff'); logEv('hopp', G.mode);
+  c.airMax = isWingCar(c) ? 0.85 : 0.62; c.air = c.airMax; c.hopCool = 1.4; Snd.play('jump'); puff(c.x, c.y, 6); if (c.isPlayer) addText(c.x, c.y - 34, 'HOPP!', '#fff'); logEv('hopp', G.mode);
   return true;
 }
 // SUPERTURBO v2: håll in Skift. Turbon startar efter 0,15 s (så att två snabba tryck = hopp, inte turbo),
@@ -504,7 +505,7 @@ function waterEnter(c) {
   giveBoost(c, 0.6, 1.3); splash(c, 12);
   if (c.isPlayer || (typeof near === 'function' && near(c))) Snd.play('splash');
   if (c.d.water === 'hover' && (c.fishCool || 0) <= 0) { c.fishT = 7; c.fishCool = 9; if (c.isPlayer) addText(c.x, c.y - 40, 'NAPP! 🐟', '#ffb74d'); }
-  else if (c.isPlayer) addText(c.x, c.y - 40, c.d.water === 'sub' ? 'HAJ-DYK! 🦈' : 'PLASK! 💦', '#4fc3f7');
+  else if (c.isPlayer) addText(c.x, c.y - 40, c.d.water === 'sub' ? 'HAJ-DYK! 🦈' : c.d.water === 'zap' ? 'BZZT! ⚡' : 'PLASK! 💦', '#4fc3f7');
 }
 // fiskelinan bakom svävaren: en kedja punkter som släpar efter spötoppen och fladdrar i fartvinden
 function ropeStep(c, dt) {
@@ -568,6 +569,9 @@ function carTrail(c, dt) {
     c.trailT = sp > 40 ? 0.09 : 0.35;
     const [x, y] = back(45, -15); G.parts.push({ x, y, vx: -ca * 40 + (Math.random() - 0.5) * 30, vy: -sa * 40 + (Math.random() - 0.5) * 30, life: 0.8, max: 0.8, size: 6 + Math.random() * 5, color: Math.random() < 0.5 ? '#616161' : '#8d8d8d', type: 'puff' });
     if (sp > 200 || c.boost > 0) for (const s of [-10, 10]) { const [fx, fy] = back(-74, s); G.parts.push({ x: fx, y: fy, vx: -ca * 160 + (Math.random() - 0.5) * 40, vy: -sa * 160 + (Math.random() - 0.5) * 40, life: 0.32, max: 0.32, size: c.boost > 0 ? 9 : 6, type: 'flame' }); }
+  } else if (tr === 'rockets') { // Ärtraketen och Blixtvingen: eld ur båda raketerna, mycket mer vid turbo
+    c.trailT = c.boost > 0 ? 0.03 : 0.12; if (sp < 120 && !(c.boost > 0)) return;
+    for (const s of [-14, 14]) { const [x, y] = back(-56, s); G.parts.push({ x, y, vx: -ca * 150 + (Math.random() - 0.5) * 40, vy: -sa * 150 + (Math.random() - 0.5) * 40, life: 0.32, max: 0.32, size: c.boost > 0 ? 11 : 5, type: 'flame' }); }
   } else if (tr === 'blocks') { // Klossbilen: små klossar ramlar av bakom
     if (sp < 40) { c.trailT = 0.3; return; }
     c.trailT = 0.11;
@@ -674,7 +678,7 @@ function update(dt) {
     const ram = (s1, s2, dx, dy) => { if (s1.shield > 0 && s2.shield <= 0 && (s2.ramCool || 0) <= 0) { s2.ramCool = 0.6; s2.vx = s2.vx * 0.7 + dx * 420; s2.vy = s2.vy * 0.7 + dy * 420; addText(s2.x, s2.y, 'BOING!', '#4fc3f7'); ring(s2.x, s2.y, '#4fc3f7'); if (s1.isPlayer || s2.isPlayer) { Snd.play('boing'); G.cam.shake = 6; } } };
     ram(a, b, nx, ny); ram(b, a, -nx, -ny);
   }
-  updateBalls(dt);
+  updateBalls(dt); updatePowers(dt);
   updateParts(dt);
   if (G.school && G.mode === 'race') schoolUpdate(dt);
   // kamera
@@ -693,7 +697,7 @@ function update(dt) {
   // demo: starta om när ledaren gått 3 varv
   if (G.demo && G.order[0].prog > T.N * 3) startDemo();
 }
-window.__TRf = { update: (dt) => update(dt), keys, useItem, useSuper };
+window.__TRf = { update: (dt) => update(dt), keys, useItem, useSuper, hop: tryHop };
 function banner(text, color, t) { G.banner = { text, color, t, max: t }; }
 function playerFinished() {
   const p = G.player; Snd.skid(false, 0); G.mode = 'finish'; G.finishT = 5; p.finalPlace = p.place;
@@ -742,6 +746,7 @@ function render() {
   if (!G.demo) { ctx.strokeStyle = `rgba(255,235,59,${0.5 + Math.sin(t * 6) * 0.3})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(P.x, P.y, 42, 0, TAU); ctx.stroke(); }
   const cars = [...G.cars].sort((a, b) => (a.air > 0) - (b.air > 0));
   for (const c of cars) if (inV(c.x, c.y, 60)) drawCarWorld(c, t);
+  drawColors(inV, t); drawPeas(inV);
   for (const b of G.balls) if (inV(b.x, b.y, 30)) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.arc(b.x + 5, b.y + 8, b.r, 0, TAU); ctx.fill(); drawBall(ctx, b.x, b.y, b.r, b.rot); }
   drawParts(ctx);
   if (T.tunnel) drawTunnel(ctx, T, t);
@@ -766,7 +771,7 @@ function drawCarWorld(c, t) {
   ctx.save(); ctx.translate(c.x + 5 + air * 22, c.y + 8 + air * 30); ctx.rotate(c.a + (c.visYaw || 0)); ctx.fillStyle = `rgba(0,0,0,${0.3 - air * 0.12})`; rr(ctx, -34, -19, 68, 38, 14); ctx.fill(); ctx.restore();
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.a + (c.visYaw || 0)); ctx.scale(sc, sc); if (c.ghost > 0) ctx.globalAlpha = 0.55 + Math.sin(t * 20) * 0.2;
   if (c.boost > 0) { const sup = c.superT > 0; for (let k = 0; k < 3; k++) { ctx.fillStyle = sup ? ['#2979ff', '#40c4ff', '#ffffff'][k] : ['#ff5722', '#ff9800', '#ffeb3b'][k]; const L = (sup ? 55 : 30) - k * 8 + Math.random() * 12; ctx.beginPath(); ctx.moveTo(-30, -9 + k * 3); ctx.lineTo(-30 - L, 0); ctx.lineTo(-30, 9 - k * 3); ctx.fill(); } }
-  drawCar(ctx, c.d, t, { boost: c.boost > 0, siren: c.siren, world: true });
+  drawCar(ctx, c.d, t, { boost: c.boost > 0, siren: c.siren, world: true, air, glow: c.glow });
   ctx.restore(); ctx.globalAlpha = 1;
   if (c.shield > 0) { const a = c.shield < 2 ? (Math.floor(t * 10) % 2 ? 0.2 : 0.55) : 0.45; ctx.fillStyle = `rgba(79,195,247,${a * 0.5})`; ctx.strokeStyle = `rgba(225,245,254,${a + 0.2})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(c.x, c.y, 44 * sc, 0, TAU); ctx.fill(); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(c.x, c.y, 36 * sc, t * 3, t * 3 + 1); ctx.stroke(); }
   if (c.spin > 0) { for (let k = 0; k < 3; k++) { const a = t * 6 + k / 3 * TAU; drawStar(ctx, c.x + Math.cos(a) * 30, c.y - 30 + Math.sin(a) * 10, 9, '#ffeb3b'); } }
@@ -976,10 +981,11 @@ function drawHUD() {
   // item
   const bx = W / 2, by = 90 * u, bs = 130 * u;
   ctx.fillStyle = 'rgba(20,10,50,0.6)'; rr(ctx, bx - bs / 2, by - bs / 2 - 10 * u, bs, bs, 24 * u); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 5 * u; ctx.stroke();
-  const it = P.item || (P.roulette > 0 ? P.rouletteShow : null);
+  const pea = !P.item && !(P.roulette > 0) && isPeaCar(P), peaOk = pea && P.peaAmmo >= 1;
+  const it = P.item || (P.roulette > 0 ? P.rouletteShow : pea ? 'pea' + Math.floor(P.peaAmmo || 0) : null);
   if (it) { ctx.save(); ctx.translate(bx, by - 10 * u); drawItemIcon(ctx, it, 100 * u, G.time); ctx.restore(); }
-  if (P.item && G.mode === 'race') tz(bx - bs / 2, by - bs / 2 - 10 * u, bs, bs + 70 * u, () => tapKey('Space')); // tryck på saken = använd den
-  if (P.item) {
+  if ((P.item || pea) && G.mode === 'race') tz(bx - bs / 2, by - bs / 2 - 10 * u, bs, bs + 70 * u, () => tapKey('Space')); // tryck på saken = använd den
+  if (P.item || peaOk) {
     const pul = 1 + Math.sin(G.time * 8) * 0.06; ctx.save(); ctx.translate(bx, by + bs / 2 + 30 * u); ctx.scale(pul, pul);
     ctx.fillStyle = '#fff'; rr(ctx, -150 * u, -24 * u, 300 * u, 48 * u, 12 * u); ctx.fill(); ctx.fillStyle = '#b0bec5'; ctx.fillRect(-150 * u, 18 * u, 300 * u, 6 * u);
     ctx.font = font(26); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#263238'; ctx.fillText(KT('MELLANSLAG', 'TRYCK'), 0, 0); ctx.restore();

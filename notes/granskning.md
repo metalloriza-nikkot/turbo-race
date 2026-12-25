@@ -1,4 +1,4 @@
-# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-11, v17.2)
+# TURBO-RACE – granskning och färdplan (uppdaterad 2026-12-25, v17.3)
 
 Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 år) sker utan att barnet tänker på det.
 
@@ -171,9 +171,13 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 - Test: `tests/test_ipad.py` (30 % ut → ~0,4 i sväng, kant → 1, mitten → 0; gas → ⚡ ger superturbo med gasen kvar; gas → SAK använder saken).
 
 
-## FÖRSLAG (ej publicerat, grenen forslag-artraketen-blixtvingen, 2026-12-25)
-- **ÄRTRAKETEN** (design: Liam) och **BLIXTVINGEN** (design: Lukas). Arbetsnamn, barnen bestämmer.
-- Klart i grenen: ritade ovanifrån och snett framifrån, med i bilvalet, körbara som vanliga bilar.
-- Ej byggt: förmågorna. Ärtraketen: ärtkanoner som laddas genom att fylla på till 10 (tiokompisar). Blixtvingen: ingen halka på is/sand/pölar/saft, längre hopp, samla färger med röst.
-- Obs: använd inte `water: 'hover'` rakt av för Blixtvingen, den flaggan ger också fiske (NAPP!).
-- Bilder: `tests/render_forslag.py liam.jpg lukas.jpg`.
+## v17.3 – Ärtraketen och Blixtvingen (2026-12-25)
+- **ÄRTRAKETEN** (design: Liam): grön kamouflage, glaskupol, rörbur, blå motorkåpa, två raketer och två ärtkanoner.
+  - Före loppet laddas kanonen: "4 ärtor. Hur många fattas till 10?" Följer mattenivån (10 → 20 → 100) och räknas in i mattestatistiken. Fel svar ger inget straff, bara ett nytt försök. Rätt direkt ger 2 mynt.
+  - Två skott i lager, nytt skott på 9 s. Samma knapp som saken (mellanslag / sakknappen); har man en sak används den först. Siktar lite själv. Träffade bilar snurrar och säger HIHI!
+  - Motståndare med ärtkanon träffar spelaren bara på 🚀 (samma regel som bollen).
+- **BLIXTVINGEN** (design: Lukas): svävar på blixtar, vingar, hög gul stjärtvinge, två raketer.
+  - Halkar inte på is, sand, pölar eller saft och kan köra i floden i Turbostaden (`water: 'zap'`, utan fiske). Hoppar ca 35 % längre och vingarna fälls ut.
+  - Fem färgbollar på banan: rösten säger färgen och delen på farkosten lyser. Alla fem = REGNBÅGSTURBO + 5 mynt. Bara när spelaren kör den, inte i körskolan.
+- Sakikonen på pekskärmens knapp är större.
+- Kod: `src/05p_powers.js`. Test: `tests/test_powers.py`. Bilder: `tests/render_forslag.py liam.jpg lukas.jpg`.

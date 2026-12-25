@@ -61,7 +61,7 @@ function makeGift() {
   return { t: 0, opts: shuffle(GIFTS).slice(0, 3), sel: 1, picked: null, lower, pt: 0 };
 }
 function giftKey(e) {
-  const g = G.gift; if (!g || e.repeat) return; if (g.picked != null) return;
+  const g = G.gift; if (!g || e.repeat) return; if (g.load) { peaLoadKey(e); return; } if (g.picked != null) return;
   if (e.code === 'ArrowLeft') { g.sel = (g.sel + 2) % 3; Snd.play('move'); }
   else if (e.code === 'ArrowRight') { g.sel = (g.sel + 1) % 3; Snd.play('move'); }
   else if (e.code === 'Space') { const w = g.opts[g.sel][0]; soundOut(g.lower ? w.toLowerCase() : w); }
@@ -70,11 +70,12 @@ function giftKey(e) {
 }
 function giftUpdate(dt) {
   const g = G.gift; if (!g) { G.mode = 'countdown'; return; } g.t += dt;
+  if (g.load) { const L = g.load; L.t += dt; if (L.t > 0.5 && !L.said) { L.said = true; peaLoadSay(); } if (L.ok) { L.okT += dt; if (L.okT > 2.6) { G.mode = 'countdown'; G.countdown = 3.99; G.lastCount = 4; soundClear('ärtkanonen laddad'); } } return; }
   if (g.t > 1.2 && !g.said) { g.said = true; Voice.say(KT('Välj en present! Läs orden. Mellanslag läser upp.', 'Välj en present! Läs orden. Tryck på högtalaren så läses det upp.'), true); }
-  if (g.picked != null) { g.pt += dt; if (g.pt > 1.1) { const k = g.opts[g.picked][2], P = G.player; if (k === 'coins') addCoins(5); else { P.item = k; P.roulette = 0; } g.done = true; G.mode = 'countdown'; G.countdown = 3.99; G.lastCount = 4; soundClear('present vald'); } }
+  if (g.picked != null) { g.pt += dt; if (g.pt > 1.1) { const k = g.opts[g.picked][2], P = G.player; if (k === 'coins') addCoins(5); else { P.item = k; P.roulette = 0; } g.done = true; if (isPeaCar(P)) { g.load = makePeaLoad(); return; } G.mode = 'countdown'; G.countdown = 3.99; G.lastCount = 4; soundClear('present vald'); } }
 }
 function drawGift() {
-  const g = G.gift, u = H / 1000, t = g.t;
+  const g = G.gift, u = H / 1000, t = g.t; if (g.load) { drawPeaLoad(); return; }
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = Math.min(1, t * 4);
   ctx.fillStyle = 'rgba(10,5,30,0.6)'; ctx.fillRect(0, 0, W, H);
   const txt = (s, x, y, size, col, stroke = 0) => { ctx.font = `bold ${size * u | 0}px "Arial Rounded MT Bold", Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (stroke) { ctx.lineJoin = 'round'; ctx.lineWidth = stroke * u; ctx.strokeStyle = '#1a1033'; ctx.strokeText(s, x, y); } ctx.fillStyle = col; ctx.fillText(s, x, y); };

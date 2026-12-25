@@ -244,7 +244,7 @@ const previewCanvases = [];
 function buildDrivers() {
   const g = $('#driver-grid'); g.innerHTML = '';
   DRIVERS.forEach((d, i) => {
-    const b = mkBtn('card', `<canvas width="240" height="200"></canvas><div class="lbl">${d.name}</div>${d.by ? `<div class="by">DESIGN: ${d.by}</div>` : ''}${d.water ? '<div class="wbadge" title="Extra bra i vatten">🌊</div>' : ''}`, d.say + (d.by ? ` Designad av ${d.by.toLowerCase()}.` : ''), () => { SEL.driver = i; if (SEL.mode === 'cup') { SEL.track = -1; goDiff(); } else if (SEL.fixedTrack) { const k = allTracks().findIndex(t => t.id === SEL.fixedTrack); SEL.fixedTrack = null; if (k >= 0) { SEL.track = k; goDiff(); } else goTracks(); } else goTracks(); });
+    const b = mkBtn('card', `<canvas width="240" height="200"></canvas><div class="lbl">${d.name}</div>${d.by ? `<div class="by">DESIGN: ${d.by}</div>` : ''}${d.badge ? `<div class="wbadge">${d.badge}</div>` : d.water ? '<div class="wbadge" title="Extra bra i vatten">🌊</div>' : ''}`, d.say + (d.by ? ` Designad av ${d.by.toLowerCase()}.` : ''), () => { SEL.driver = i; if (SEL.mode === 'cup') { SEL.track = -1; goDiff(); } else if (SEL.fixedTrack) { const k = allTracks().findIndex(t => t.id === SEL.fixedTrack); SEL.fixedTrack = null; if (k >= 0) { SEL.track = k; goDiff(); } else goTracks(); } else goTracks(); });
     b.style.setProperty('--c', d.type === 'police' ? '#1f5fd6' : d.color === '#23262f' ? '#35d0ff' : d.color); if (d.type === 'jeep') b.querySelector('.lbl').style.fontSize = '24px';
     g.appendChild(b); previewCanvases.push({ el: b.querySelector('canvas'), kind: 'car', i, btn: b });
   });
@@ -562,7 +562,7 @@ window.addEventListener('keydown', e => {
   }
   const racing = (G.mode === 'race' || G.mode === 'countdown' || G.mode === 'finish') && !G.demo;
   if (racing && !G.paused) {
-    if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && G.mode === 'race' && G.player.item) useItem(G.player);
+    if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && G.mode === 'race') { if (G.player.item) useItem(G.player); else if (!(G.player.roulette > 0)) firePeas(G.player); }
     if (e.code === 'Enter' && !e.repeat && G.mode === 'finish' && G.victory && G.victory.t > 0.4) G.finishT = Math.min(G.finishT, 0.01);
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) pause();
     if (e.code === 'KeyH' && !e.repeat) Snd.horn(G.player.horn || 'tut');
@@ -662,4 +662,4 @@ function init() {
   requestAnimationFrame(loop);
 }
 init();
-window.__TRx = { touch: TOUCH, cup: () => CUP, getTrack, builder: { start: o => startBuilder(o), step: (x, y) => bStep(x, y), key: c => buildKey({ code: c, repeat: false, preventDefault() { }, shiftKey: false }), state: () => BUILDER, customDef, myTracks, allTracks, openMenu: () => openBuilderMenu(), openBt: i => openBt(i), themes: () => { buildThemeScreen(); showScreen('btheme'); }, save: () => bSave() }, SETTINGS, saveGame, loadGameFile, cupSaved, drawCarFront, drawCarShowroom, drawCar, carTrail, SOUNDDBG: () => ({ show: SOUND.show, word: SOUND.word }), ui: { showScreen, hideUI, buildOpps, buildShop, buildGarage, buildHub, openFigEditor, buildDrivers, goDrivers, goTracks, buildSchool, buildCityMenu, showLicense, openParent, showSchoolResult, showResults, showCupFinal, pause, SEL, PROF: () => PROF, mathQuiz, raceMathBonus }, startCity, cityKey, cityPath, buildPreRace, buildPress, resultComment, drawFigureTalk, drawRig, POSES, showStart, PROFS, ADS, STEWARDS, GP, CUTS, interviewLines, STUDIO, ANTHEM_REACT, CAST, DRIVERS, TRACK_DEFS, FINAL_DEF, startRace, pickOpps, DEFAULT_FIG, DIFFS, render, SHOW };
+window.__TRx = { touch: TOUCH, makePeaLoad, mathData, WING_COLORS, cup: () => CUP, getTrack, builder: { start: o => startBuilder(o), step: (x, y) => bStep(x, y), key: c => buildKey({ code: c, repeat: false, preventDefault() { }, shiftKey: false }), state: () => BUILDER, customDef, myTracks, allTracks, openMenu: () => openBuilderMenu(), openBt: i => openBt(i), themes: () => { buildThemeScreen(); showScreen('btheme'); }, save: () => bSave() }, SETTINGS, saveGame, loadGameFile, cupSaved, drawCarFront, drawCarShowroom, drawCar, carTrail, SOUNDDBG: () => ({ show: SOUND.show, word: SOUND.word }), ui: { showScreen, hideUI, buildOpps, buildShop, buildGarage, buildHub, openFigEditor, buildDrivers, goDrivers, goTracks, buildSchool, buildCityMenu, showLicense, openParent, showSchoolResult, showResults, showCupFinal, pause, SEL, PROF: () => PROF, mathQuiz, raceMathBonus }, startCity, cityKey, cityPath, buildPreRace, buildPress, resultComment, drawFigureTalk, drawRig, POSES, showStart, PROFS, ADS, STEWARDS, GP, CUTS, interviewLines, STUDIO, ANTHEM_REACT, CAST, DRIVERS, TRACK_DEFS, FINAL_DEF, startRace, pickOpps, DEFAULT_FIG, DIFFS, render, SHOW };

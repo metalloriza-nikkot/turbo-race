@@ -110,8 +110,8 @@ function touchTick() {
   const auto = ctxName === 'race' && G.diff && (G.diff.id === 'beginner' || G.diff.id === 'easy');
   TPAD.classList.toggle('auto', auto); TOUCH.auto = auto;
   if (ctxName === 'race' || ctxName === 'school') {
-    const P = G.player, it = P.item || null;
-    if (TITEM.item !== it) { TITEM.item = it; const c = TITEM.cv.getContext('2d'); c.clearRect(0, 0, 96, 96); if (it) { c.save(); c.translate(48, 48); drawItemIcon(c, it, 34, G.time); c.restore(); } else { c.font = 'bold 26px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillText('—', 48, 48); } TPAD.querySelector('#t-item').classList.toggle('has', !!it); }
+    const P = G.player, it = P.item || (ctxName === 'race' && isPeaCar(P) ? 'pea' + Math.floor(P.peaAmmo || 0) : null);
+    if (TITEM.item !== it) { TITEM.item = it; const c = TITEM.cv.getContext('2d'); c.clearRect(0, 0, 96, 96); if (it) { c.save(); c.translate(48, 48); drawItemIcon(c, it, 84, G.time); c.restore(); } else { c.font = 'bold 26px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.55)'; c.fillText('—', 48, 48); } TPAD.querySelector('#t-item').classList.toggle('has', !!it && it !== 'pea0'); }
     if (ctxName === 'race') { TPAD.querySelector('#t-item').style.visibility = ''; const m = Math.max(0, Math.min(100, P.meter || 0)), tb = TPAD.querySelector('#t-turbo'); tb.style.setProperty('--fill', m + '%'); tb.classList.toggle('ready', m >= SUPER_MIN); }
     if (ctxName === 'school') { const ks = (G.school && G.school.ch && G.school.ch.keys) || []; TPAD.querySelector('#t-item').style.visibility = ks.includes('space') ? '' : 'hidden'; }
   }
