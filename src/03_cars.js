@@ -20,6 +20,8 @@ const DRIVERS = [
   { id: 'svavare', name: 'SVÄVAREN', say: 'Svävaren. Den svävar över vatten, is och sand. Och fiskar samtidigt!', color: '#e53935', dark: '#b71c1c', accent: '#fdd835', accent2: '#fb8c00', type: 'hover', trail: 'mist', water: 'hover', by: 'LIAM' },
   { id: 'langtradare', name: 'LÅNGTRADAREN', say: 'Långtradaren. En jättelång lastbil med en racerbana på släpet och raketer där bak!', color: '#1e88e5', dark: '#0d47a1', accent: '#fdd835', accent2: '#f4f4f2', type: 'truck', trail: 'smoke', by: 'LIAM' },
   { id: 'kloss', name: 'KLOSSBILEN', say: 'Klossbilen. Allt är byggt av klossar. Till och med hjulen är fyrkantiga!', color: '#8a8a8a', dark: '#5e5e5e', accent: '#29b6f6', accent2: '#8d5a3b', type: 'blocky', trail: 'blocks', by: 'LIAM' },
+  { id: 'artraket', name: 'ÄRTRAKETEN', say: 'Ärtraketen. Två raketer där bak och två ärtkanoner där fram. Ät dina grönsaker!', color: '#2e8b45', dark: '#1d5f2f', accent: '#9ccc3c', accent2: '#1e88e5', type: 'combat', trail: 'rockets', by: 'LIAM' },
+  { id: 'blixtvinge', name: 'BLIXTVINGEN', say: 'Blixtvingen. Den svävar på blixtar och har vingar i alla färger!', color: '#8d949b', dark: '#5f666d', accent: '#fbc02d', accent2: '#1e88e5', type: 'wing', trail: 'rockets', by: 'LUKAS' },
 ];
 
 // fiskekrok (silver J med hulling); spetsen pekar i riktningen a
@@ -455,6 +457,80 @@ function drawCarBase(ctx, d, time, o = {}) {
       ctx.fillStyle = '#ffe0b2'; ctx.beginPath(); ctx.arc(9, 0, 4.4, 0, TAU); ctx.fill(); ctx.strokeStyle = '#37474f'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(11.3, -1.8, 1.5, 0, TAU); ctx.arc(11.3, 1.8, 1.5, 0, TAU); ctx.stroke();
       ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.ellipse(15, -4, 3.5, 1.6, -0.5, 0, TAU); ctx.fill();
       ctx.fillStyle = '#fffbe0'; ctx.beginPath(); ctx.arc(28, -9, 2.4, 0, TAU); ctx.arc(28, 9, 2.4, 0, TAU); ctx.fill();
+      break;
+    }
+    case 'combat': { // ÄRTRAKETEN – design: Liam. Grön kamouflage, grön glaskupol, rörbur, blå motorkåpa, två raketer och två ärtkanoner
+      const G2 = d.accent || '#9ccc3c', B2 = d.accent2 || '#1e88e5', poly = (pts, f, st = outline, lw = 1.5) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = f; ctx.fill(); if (st) { ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.stroke(); } };
+      ctx.strokeStyle = '#37474f'; ctx.lineWidth = 3; ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(-22, s * 8); ctx.lineTo(-24, s * 21); ctx.moveTo(-14, s * 8); ctx.lineTo(-20, s * 21); } ctx.stroke();
+      wheel(ctx, 21, -20, 16, 8); wheel(ctx, 21, 20, 16, 8); wheel(ctx, -24, -21, 18, 9); wheel(ctx, -24, 21, 18, 9);
+      // stötfångare, underrede
+      poly([[36, -13], [41, -9], [41, 9], [36, 13], [28, 21], [22, 17], [22, -17], [28, -21]], '#3b4248');
+      poly([[8, -17], [-32, -8], [-38, -5], [-38, 5], [-32, 8], [8, 17]], '#30363b');
+      // bakdelen: blå motorkåpa med galler, limegrön svans
+      poly([[-31, -7], [-39, -5], [-39, 5], [-31, 7]], G2);
+      poly([[2, -8], [-12, -7], [-31, -5], [-31, 5], [-12, 7], [2, 8]], B2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.6; for (let x = -28; x <= -19; x += 3) { ctx.beginPath(); ctx.moveTo(x, -3.6); ctx.lineTo(x, 3.6); ctx.stroke(); }
+      poly([[-6, -3], [-14, -2.4], [-14, 2.4], [-6, 3]], '#0d3c66', null);
+      // grön kaross fram
+      poly([[36, -10], [38, 0], [36, 10], [27, 17], [2, 15], [-4, 9], [-4, -9], [2, -15], [27, -17]], d.color, outline, 2);
+      poly([[38, 0], [36, -9], [31, -12], [32, 0], [31, 12], [36, 9]], G2, null);
+      ctx.globalAlpha = 0.55; poly([[27, -16], [19, -16], [23, -9], [29, -10]], d.dark, null); poly([[27, 16], [19, 16], [23, 9], [29, 10]], d.dark, null); ctx.globalAlpha = 1;
+      // raketer längs sidorna: grön/lime skärm, blå, röd, gul, munstycke
+      for (const s of [-1, 1]) {
+        const y = s * 14, fl = (o.boost ? 26 : 10) + (o.noFx ? 0 : Math.random() * 6);
+        poly([[-50, y - 3.6], [-50 - fl, y], [-50, y + 3.6]], '#ff7043', null); poly([[-50, y - 2], [-50 - fl * 0.55, y], [-50, y + 2]], '#fff59d', null);
+        ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.fillStyle = d.color; rr(ctx, -45, y - 5, 58, 10, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = G2; ctx.fillRect(-3, y - 4.2, 11, 8.4); ctx.strokeStyle = d.dark; ctx.lineWidth = 1.2; for (const x of [1, 3.5, 6]) { ctx.beginPath(); ctx.moveTo(x, y - 2.6); ctx.lineTo(x, y + 2.6); ctx.stroke(); }
+        poly([[-3, y - 4.2], [-10, y - 4.2], [-15, y], [-10, y + 4.2], [-3, y + 4.2]], B2, null);
+        ctx.fillStyle = '#e53935'; ctx.fillRect(-33, y - 4.2, 14, 8.4); poly([[-10, y - 4.2], [-20, y - 4.2], [-20, y + 4.2], [-10, y + 4.2], [-14, y]], '#424b52', null);
+        ctx.strokeStyle = '#1c2226'; ctx.lineWidth = 1.3; for (const x of [-18, -15.5]) { ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x, y + 3); ctx.stroke(); }
+        poly([[-44, y - 4.2], [-31, y - 4.2], [-35, y - 1], [-31, y + 1.5], [-34, y + 4.2], [-44, y + 4.2]], '#fbb11f', null);
+        ctx.fillStyle = '#4b5358'; ctx.strokeStyle = outline; ctx.lineWidth = 1.5; rr(ctx, -51, y - 4.6, 7, 9.2, 1.5); ctx.fill(); ctx.stroke();
+        // ärtkanon på framskärmen (ärtor i mynningen)
+        ctx.strokeStyle = '#8d6e2f'; ctx.lineWidth = 2.6; ctx.setLineDash([1.6, 1]); ctx.beginPath(); ctx.moveTo(18, y); ctx.lineTo(16, s * 8); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#4b5358'; ctx.strokeStyle = outline; ctx.lineWidth = 1.4; rr(ctx, 13, y - 3.6, 14, 7.2, 2); ctx.fill(); ctx.stroke(); rr(ctx, 27, y - 1.7, 18, 3.4, 1); ctx.fill(); ctx.stroke(); rr(ctx, 43, y - 2.7, 5, 5.4, 1); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#aeea00'; ctx.beginPath(); ctx.arc(48, y, 2, 0, TAU); ctx.fill();
+      }
+      // rörbur
+      ctx.strokeStyle = '#263238'; ctx.lineWidth = 2; ctx.beginPath(); for (const s of [-1, 1]) { ctx.moveTo(3, s * 7); ctx.lineTo(-9, s * 10); ctx.lineTo(-2, s * 4); ctx.moveTo(-9, s * 10); ctx.lineTo(-18, s * 6); } ctx.stroke();
+      // grön glaskupol med förare
+      poly([[21, -5], [21, 5], [15, 9], [3, 8], [0, 4], [0, -4], [3, -8], [15, -9]], '#37474f');
+      poly([[19, -4], [19, 4], [14, 7.4], [4, 6.6], [1.6, 3.4], [1.6, -3.4], [4, -6.6], [14, -7.4]], '#7bea3c', null);
+      ctx.fillStyle = '#1f6b28'; ctx.beginPath(); ctx.arc(8, 0, 4, 0, TAU); ctx.fill(); ctx.fillStyle = '#d7ffb8'; ctx.fillRect(9.4, -2.4, 2, 4.8);
+      ctx.fillStyle = 'rgba(255,255,255,0.6)'; poly([[16, -5.4], [13, -6.4], [6, -5.6], [6, -4.4], [13, -5]], 'rgba(255,255,255,0.65)', null);
+      ctx.fillStyle = '#fff3b0'; ctx.fillRect(35, -9.5, 3, 4); ctx.fillRect(35, 5.5, 3, 4);
+      break;
+    }
+    case 'wing': { // BLIXTVINGEN – design: Lukas. Svävar på blixtar, vingar, hög gul stjärtvinge, två raketer
+      const P2 = '#a63fae', L2 = '#9ccc3c', Y2 = d.accent || '#fbc02d', B2 = d.accent2 || '#1e88e5', GR = '#388e3c', poly = (pts, f, st = outline, lw = 1.5) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fillStyle = f; ctx.fill(); if (st) { ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.stroke(); } };
+      // blått sken och små blixtar som sticker ut under farkosten
+      if (!o.noFx) for (const [x, y] of [[24, -21], [24, 21], [-14, -20], [-14, 20]]) {
+        ctx.fillStyle = 'rgba(64,196,255,0.3)'; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill();
+        const f = Math.floor(time * 14 + x), s = Math.sign(y); ctx.strokeStyle = '#e1f5fe'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x - 6 + (f % 3), y + s * 4); ctx.lineTo(x - 2 - (f % 2) * 2, y + s * 5); ctx.lineTo(x - 5 + (f % 4) * 2, y + s * 9); ctx.moveTo(x + 4, y); ctx.lineTo(x + 3 + (f % 2) * 3, y + s * 5); ctx.lineTo(x + 7, y + s * 8); ctx.stroke();
+      }
+      // vingar, bakåtsvepta
+      for (const s of [-1, 1]) { poly([[2, s * 14], [-12, s * 30], [-28, s * 31], [-20, s * 14]], B2); poly([[-9.4, s * 27], [-12, s * 30], [-28, s * 31], [-26.4, s * 27]], L2, null); ctx.strokeStyle = '#80d8ff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, s * 20); ctx.lineTo(-20, s * 21); ctx.stroke(); }
+      poly([[6, -9], [-32, -7], [-38, -5], [-38, 5], [-32, 7], [6, 9]], '#30363b');
+      poly([[-32, -6], [-39, -4.5], [-39, 4.5], [-32, 6]], L2); poly([[-14, -6], [-33, -5], [-33, 5], [-14, 6]], B2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 1.6; for (let x = -31; x <= -25; x += 3) { ctx.beginPath(); ctx.moveTo(x, -3.4); ctx.lineTo(x, 3.4); ctx.stroke(); }
+      for (const s of [-1, 1]) {
+        const y = s * 13.5, fl = (o.boost ? 26 : 10) + (o.noFx ? 0 : Math.random() * 6);
+        poly([[-50, y - 3.6], [-50 - fl, y], [-50, y + 3.6]], '#ff7043', null); poly([[-50, y - 2], [-50 - fl * 0.55, y], [-50, y + 2]], '#fff59d', null);
+        ctx.strokeStyle = outline; ctx.lineWidth = 2; ctx.fillStyle = Y2; rr(ctx, -45, y - 4.6, 36, 9.2, 3); ctx.fill(); ctx.stroke();
+        poly([[-44, y - 3.8], [-37, y - 3.8], [-40, y], [-37, y + 3.8], [-44, y + 3.8]], '#e0491f', null);
+        poly([[-10, y - 3.8], [-25, y - 3.8], [-21, y], [-25, y + 3.8], [-10, y + 3.8]], GR, null);
+        ctx.strokeStyle = '#17331a'; ctx.lineWidth = 1.3; for (const x of [-19, -16.5, -14]) { ctx.beginPath(); ctx.moveTo(x, y - 2.6); ctx.lineTo(x, y + 2.6); ctx.stroke(); }
+        ctx.fillStyle = '#4b5358'; ctx.strokeStyle = outline; ctx.lineWidth = 1.5; rr(ctx, -51, y - 4.4, 7, 8.8, 1.5); ctx.fill(); ctx.stroke();
+        poly([[6, y - 5], [6, y + 5], [-9, y + 5], [-9, y - 5]], P2); poly([[-3, y - 5], [-13, y - 4], [-13, y + 4], [-3, y + 5]], B2); poly([[0, y - 4.4], [-4, y - 4.4], [-5, y + 4.4], [-1, y + 4.4]], L2, null);
+        poly([[40, s * 9], [41, s * 16], [30, s * 19], [22, s * 21], [8, s * 21], [4, s * 17], [4, s * 9]], d.color, outline, 2); // grå nacell fram
+        poly([[37, s * 10], [38, s * 15], [28, s * 17], [27, s * 10]], '#a9b0b6', null); ctx.fillStyle = '#80d8ff'; ctx.fillRect(38, s > 0 ? 10.5 : -14.5, 2.4, 4); ctx.fillStyle = '#37411f'; ctx.fillRect(12, y - 2.5, 6, 5);
+      }
+      poly([[42, -6], [42, 6], [26, 8.5], [4, 8.5], [-8, 6], [-8, -6], [4, -8.5], [26, -8.5]], d.color, outline, 2); poly([[8, -8], [8, 8], [-8, 6], [-8, -6]], P2, null);
+      poly([[24, -3.6], [24, 3.6], [18, 6.6], [6, 5.6], [2, 2.6], [2, -2.6], [6, -5.6], [18, -6.6]], '#3fd0e0'); ctx.fillStyle = '#37474f'; ctx.beginPath(); ctx.arc(9.5, 0, 3.6, 0, TAU); ctx.fill(); ctx.fillStyle = '#e0f7fa'; ctx.fillRect(10.8, -2.2, 1.8, 4.4); poly([[20, -4], [17, -5.4], [9, -4.8], [9, -3.8], [17, -4.2]], 'rgba(255,255,255,0.7)', null);
+      // fena och hög stjärtvinge med egen skugga (den sitter högt upp)
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-27, -19, 8, 42);
+      poly([[-4, -1.8], [-20, -2.6], [-20, 2.6], [-4, 1.8]], d.dark); poly([[-13, -4], [-17, -20], [-24, -20], [-22, 0], [-24, 20], [-17, 20], [-13, 4]], Y2);
+      for (const s of [-1, 1]) poly([[-13, s * 18.5], [-26, s * 18.5], [-28, s * 21.5], [-14, s * 21.5]], B2);
       break;
     }
     case 'police': {

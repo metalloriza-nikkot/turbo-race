@@ -170,3 +170,10 @@ Mål: rolig bilupplevelse med humor för barn och vuxna, där lärandet (6–8 �
 - **Glid från GAS:** håll tummen på GAS och dra den till ⚡ (superturbo så länge tummen ligger där), SAK (används direkt) eller HOPP. Gasen släpps inte förrän tummen lyfts.
 - Test: `tests/test_ipad.py` (30 % ut → ~0,4 i sväng, kant → 1, mitten → 0; gas → ⚡ ger superturbo med gasen kvar; gas → SAK använder saken).
 
+
+## FÖRSLAG (ej publicerat, grenen forslag-artraketen-blixtvingen, 2026-12-25)
+- **ÄRTRAKETEN** (design: Liam) och **BLIXTVINGEN** (design: Lukas). Arbetsnamn, barnen bestämmer.
+- Klart i grenen: ritade ovanifrån och snett framifrån, med i bilvalet, körbara som vanliga bilar.
+- Ej byggt: förmågorna. Ärtraketen: ärtkanoner som laddas genom att fylla på till 10 (tiokompisar). Blixtvingen: ingen halka på is/sand/pölar/saft, längre hopp, samla färger med röst.
+- Obs: använd inte `water: 'hover'` rakt av för Blixtvingen, den flaggan ger också fiske (NAPP!).
+- Bilder: `tests/render_forslag.py liam.jpg lukas.jpg`.

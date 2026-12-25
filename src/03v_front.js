@@ -383,6 +383,56 @@ const FRONT_CARS = {
     c.beginPath(); c.ellipse(base[0], base[1] - 0.5, 14.5, 15, -0.2, Math.PI * 1.02, Math.PI * 1.98); c.fill(); c.stroke();
     c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.8; c.beginPath(); c.ellipse(base[0], base[1] - 0.5, 11, 11.5, -0.2, Math.PI * 1.2, Math.PI * 1.45); c.stroke();
   },
+  combat(K, d, w, b, t) { // ÄRTRAKETEN (design: Liam)
+    const c = K.c, G1 = fvHex(d.color), L = fvHex(d.accent), B = fvHex(d.accent2), DK = '#3b4248';
+    const pod = y0 => { const y1 = y0 + 10, z0 = 21 + b, z1 = 31 + b; K.hull([-54, -47, y0 + 1, y1 - 1], [-54, -47, y0 + 1, y1 - 1], z0 + 1, z1 - 1, '#4b5358'); K.box(-47, -33, y0, y1, z0, z1, '#fbb11f'); K.box(-33, -19, y0, y1, z0, z1, '#e53935'); K.box(-19, -13, y0, y1, z0, z1, '#4b5358'); K.hull([-13, -1, y0, y1], [-13, -5, y0 + 1, y1 - 1], z0, z1, B); K.poly([[-33, y1 + .1, z0], [-38, y1 + .1, z0 + 4], [-34, y1 + .1, z0 + 6], [-37, y1 + .1, z1], [-33, y1 + .1, z1]], '#c62828', null); for (const x of [-45, -42]) K.line([x, y0 + 2, z1 + .2], [x, y1 - 2, z1 + .2], 'rgba(0,0,0,0.4)', 1.4); };
+    const gun = y => { K.box(6, 20, y - 3.5, y + 3.5, 23 + b, 29 + b, '#5a6369'); K.box(20, 38, y - 1.4, y + 1.4, 25 + b, 28 + b, '#454d52'); K.box(36, 42, y - 2.6, y + 2.6, 23.8 + b, 29 + b, '#5a6369'); K.disk('x', 42.2, y, 26.4 + b, 1.9, '#aeea00', '#1b1b1f'); };
+    // bortre sidan
+    K.wheel(-26, -20, 11, 8, w, '#90a4ae', { spokes: 6 }); K.wheel(25, -20, 9.5, 7, w, '#90a4ae', { spokes: 6 }); pod(-22);
+    // underrede och bakdel
+    K.hull([-36, 34, -14, 14], [-34, 34, -14, 14], 6 + b, 12 + b, DK); K.hull([-40, -24, -7, 7], [-37, -24, -6, 6], 12 + b, 23 + b, L);
+    K.hull([-34, -4, -8, 8], [-30, -8, -6, 6], 12 + b, 34 + b, B); K.poly([[-7.2, -4, 31 + b], [-7.2, 4, 31 + b], [-6, 4, 25 + b], [-6, -4, 25 + b]], '#0d3c66');
+    // grön kaross: kil
+    K.hull([-10, 42, -17, 17], [-8, 14, -14, 14], 10 + b, 22 + b, G1, { front: G1 });
+    const hood = (u, y) => [42 - 28 * u, y * (17 - 3 * u) / 17, 10.1 + 12 * u + b];
+    K.poly([hood(0, -17), hood(.3, -15), hood(.18, 0), hood(.3, 15), hood(0, 17)], L, null); K.poly([hood(.45, 17), hood(1, 17), hood(1, 11), hood(.7, 10)], fvHex(d.dark), null); K.poly([hood(.45, -17), hood(1, -17), hood(1, -11), hood(.7, -10)], fvHex(d.dark), null);
+    K.poly([[4, 16, 12 + b], [14, 16, 12 + b], [8, 14.4, 21 + b], [-4, 14.4, 21 + b]], L, null);
+    // front: galler, strålkastare, splitter
+    K.box(38, 43, -18, 18, 3 + b, 10 + b, DK); for (let y = -8; y <= 8; y += 2.7) K.line([43.1, y, 4.5 + b], [43.1, y, 9 + b], '#14181b', 1.3);
+    for (const s of [-1, 1]) { K.poly([[43.2, s * 10, 5 + b], [43.2, s * 16.5, 5.5 + b], [43.2, s * 16.5, 9.4 + b], [43.2, s * 10, 8.4 + b]], '#fff3b0', '#5a6369'); }
+    K.glow(44, 13, 7 + b, 9, '#fff59d', .5); K.glow(44, -13, 7 + b, 9, '#fff59d', .5);
+    gun(-12);
+    // kupol med förare
+    const hp = fvP(3, 1, 29 + b); K.hull([-12, 18, -10, 10], [-7, 6, -7, 7], 22 + b, 35 + b, '#1f6b28');
+    c.fillStyle = '#e8f5e9'; c.beginPath(); c.arc(hp[0] - 3, hp[1] + 1, 4.6, 0, TAU); c.fill(); c.strokeStyle = '#263238'; c.lineWidth = 1; c.stroke(); c.fillStyle = '#263238'; c.fillRect(hp[0] - 7, hp[1] - 0.6, 6.4, 3);
+    c.globalAlpha = .62; K.hull([-12, 18, -10, 10], [-7, 6, -7, 7], 22 + b, 35 + b, '#7bea3c', { front: '#8df24d', side: '#5fcf2c', top: '#a6f772' }); c.globalAlpha = 1;
+    K.line([15, -7, 24.6 + b], [8, -5.4, 33 + b], 'rgba(255,255,255,0.85)', 2.2); K.line([17.6, -10, 22 + b], [6, -7, 35 + b], '#37474f', 1.8); K.line([17.6, 10, 22 + b], [6, 7, 35 + b], '#37474f', 1.8);
+    // rörbur på synliga sidan
+    for (const [p, q] of [[[-7, 8, 35], [-28, 9, 22]], [[-7, 8, 35], [-10, 13, 22]], [[-18, 9, 28.5], [-10, 13, 22]], [[-18, 9, 28.5], [-26, 13, 16]], [[-10, 13, 22], [-26, 13, 16]]]) K.line([p[0], p[1], p[2] + b], [q[0], q[1], q[2] + b], '#263238', 2.2);
+    gun(12); pod(12);
+    { const a = fvP(-26, 14, 20 + b), q = fvP(-26, 16, 11); coilSpring(c, a[0], a[1], q[1], '#e53935'); }
+    K.wheel(-26, 20, 11, 8, w, '#90a4ae', { spokes: 6 }); K.wheel(25, 20, 9.5, 7, w, '#90a4ae', { spokes: 6 });
+    K.hull([14, 37, 14, 23], [18, 31, 14, 22], 18.5 + b, 22 + b, G1); // framskärm
+  },
+  wing(K, d, w, b, t) { // BLIXTVINGEN (design: Lukas)
+    const c = K.c, h = 9 + Math.sin(t * 4) * 1.6 + b * .4, S = fvHex(d.color), Y = fvHex(d.accent), B = fvHex(d.accent2), P = '#a63fae', L = '#9ccc3c';
+    const bolt = (x, y) => { K.glow(x, y, h - 3, 13, '#40c4ff', .75); const f = Math.floor(t * 16 + x * 3 + y); for (let k = 0; k < 3; k++) { const j = n => ((f * 7 + k * 13 + n * 5) % 9 - 4) * .9; let p = [x + (k - 1) * 4, y, h]; for (let n = 1; n <= 3; n++) { const q = [x + (k - 1) * (4 + n * 2) + j(n), y + j(n + 3) * .6, h - n * h / 3]; K.line(p, q, '#e1f5fe', 1.5); p = q; } } };
+    const wing = s => { K.poly([[0, s * 18, h + 8], [-22, s * 18, h + 8], [-34, s * 44, h + 5], [-20, s * 43, h + 5]], B); K.poly([[-17, s * 37.5, h + 5.6], [-31, s * 37.5, h + 5.8], [-34, s * 44, h + 5], [-20, s * 43, h + 5]], L); K.poly([[-20, s * 43, h + 5], [-34, s * 44, h + 5], [-39, s * 45, h + 13], [-30, s * 45, h + 12]], s > 0 ? shade(L, .85) : L); K.line([-5, s * 23, h + 7.8], [-13, s * 34, h + 6.4], '#80d8ff', 2.4); };
+    const pod = y0 => { const y1 = y0 + 10, a = h + 6, z = h + 16; K.box(-54, -47, y0 + 1, y1 - 1, a + 1, z - 1, '#4b5358'); K.box(-47, -41, y0, y1, a, z, '#e0491f'); K.box(-41, -26, y0, y1, a, z, Y); K.box(-26, -12, y0, y1, a, z, '#388e3c'); for (const x of [-23, -20, -17]) K.line([x, y0 + 2, z + .2], [x, y1 - 2, z + .2], '#17331a', 1.6); K.box(-12, -5, y0, y1, a, z + 1, B); K.box(-5, 0, y0, y1, a, z + 2, L); K.box(0, 9, y0, y1, a, z, P); K.hull([8, 44, y0 - 1, y1 + 1], [8, 30, y0, y1], h, z, S, { front: shade(S, 1) }); K.box(40, 45, y0 - 1, y1 + 1, h - 1, h + 5, '#4b5358'); K.poly([[45.2, y0 + 1, h], [45.2, y1 - 1, h], [45.2, y1 - 1, h + 3.8], [45.2, y0 + 1, h + 3.8]], '#b3ecff', '#29b6f6'); K.glow(46, (y0 + y1) / 2, h + 2, 10, '#40c4ff', .55); K.box(14, 21, y1 + 1.1, y1 + 1.2, h + 4, h + 9, '#37411f'); };
+    bolt(26, -16); bolt(-18, -14); bolt(-18, 14); wing(-1); pod(-22);
+    // kropp
+    K.hull([-38, 8, -9, 9], [-34, 8, -7, 7], h, h + 14, '#30363b', { top: B }); for (const x of [-31, -28, -25]) K.line([x, -4, h + 14.2], [x, 4, h + 14.2], '#0d3c66', 1.8); K.hull([-42, -35, -7, 7], [-39, -35, -6, 6], h + 3, h + 13, L);
+    K.hull([-10, 14, -11, 11], [-8, 12, -9, 9], h + 2, h + 19, P); K.hull([10, 46, -11, 11], [10, 24, -8, 8], h, h + 17, S, { front: shade(S, 1.04) });
+    // kupol
+    const hp = fvP(9, 1, h + 23); K.hull([-4, 28, -8, 8], [0, 14, -5.5, 5.5], h + 16, h + 28, '#0f4c5c'); c.fillStyle = '#eceff1'; c.beginPath(); c.arc(hp[0] - 3, hp[1] + 1, 4.4, 0, TAU); c.fill(); c.strokeStyle = '#263238'; c.lineWidth = 1; c.stroke(); c.fillStyle = '#263238'; c.fillRect(hp[0] - 7, hp[1] - .6, 6.2, 3);
+    c.globalAlpha = .55; K.hull([-4, 28, -8, 8], [0, 14, -5.5, 5.5], h + 16, h + 28, '#3fd0e0'); c.globalAlpha = 1; K.line([25, -5, h + 18], [15.5, -4, h + 26.5], 'rgba(255,255,255,0.9)', 2);
+    // hög fena med gul stjärtvinge och blå vingspetsar
+    K.hull([-24, -4, -2.5, 2.5], [-32, -20, -1.6, 1.6], h + 18, h + 45, S);
+    K.poly([[-20, -28, h + 47], [-31, -28, h + 47], [-37, -30, h + 53], [-28, -30, h + 52]], B);
+    K.poly([[-16, 0, h + 46], [-21, -28, h + 47], [-31, -28, h + 47], [-33, 0, h + 46], [-31, 28, h + 47], [-21, 28, h + 47]], Y); K.poly([[-16, 0, h + 46], [-21, 28, h + 47], [-21, 28, h + 45], [-16, 0, h + 43]], shade(Y, .75)); K.poly([[-16, 0, h + 46], [-21, -28, h + 47], [-21, -28, h + 45], [-16, 0, h + 43]], shade(Y, .85));
+    K.hull([-32, -13, -4.5, 4.5], [-30, -17, -3.5, 3.5], h + 44, h + 50, Y); K.poly([[-19, 28, h + 42], [-33, 28, h + 42], [-39, 29, h + 54], [-29, 29, h + 53]], B);
+    pod(12); wing(1); bolt(26, 17);
+  },
   amb(K, d, w, b, t) { K.wheel(-20, -16, 8, 6, w); K.wheel(22, -16, 8, 6, w); K.box(-36, 36, -16, 16, 6 + b, 30 + b, '#fafafa'); K.box(-14, 10, 16.1, 16.4, 14 + b, 24 + b, '#e53935'); K.box(-6, 2, 16.5, 16.6, 10 + b, 28 + b, '#e53935'); K.poly([[36.1, -12, 20 + b], [36.1, 12, 20 + b], [36.1, 12, 27 + b], [36.1, -12, 27 + b]], '#233a55'); K.wheel(-20, 16, 8, 6, w); K.wheel(22, 16, 8, 6, w); },
 };
 // Rita en bil snett framifrån. (0,0) = marken mitt under bilen. Bilen är ca 100 enheter bred. o: { speed (0–1.5), boost, still }
@@ -397,19 +447,20 @@ function drawCarFront(ctx, d, time, o = {}) {
   if (sp) {
     fvSpeedLines(ctx, t, 7, sp);
     // damm från bakhjulen
-    const dust = d.type === 'robo' || d.type === 'hover' ? null : ['#d7ccc8', '#bcaaa4', '#efebe9'];
+    const dust = d.type === 'robo' || d.type === 'hover' || d.type === 'wing' ? null : ['#d7ccc8', '#bcaaa4', '#efebe9'];
     if (dust) { const p1 = fvP(-22, 18, 0), p2 = fvP(-22, -16, 0); fvPuffs(ctx, t, p1[0], p1[1], { n: 6, col: dust, len: 46, r0: 3, r1: 9, a: 0.55, rate: 1.6 * sp }); fvPuffs(ctx, t + 0.37, p2[0], p2[1], { n: 4, col: dust, len: 36, r0: 2, r1: 7, a: 0.4, rate: 1.6 * sp }); }
     // bilens egna avgaser
     const ex = d.type === 'rc' ? fvP(-42, 0, 15) : d.type === 'recycle' ? fvP(14, -10.5, 45) : d.type === 'robo' ? fvP(-30, 0, 9) : fvP(-34, 8, 9);
     if (d.trail === 'fire') { for (const s of [-8, 0, 8]) { const q = fvP(-43, s, 15.5); fvPuffs(ctx, t + s, q[0], q[1], { n: 7, fire: true, len: o.boost ? 60 : 40, r0: 3, r1: o.boost ? 9 : 6, a: 0.95, rate: 2.4, spread: 3, rise: 2 }); } }
     else if (d.trail === 'bio') fvPuffs(ctx, t, ex[0], ex[1], { n: 8, col: ['#9ccc65', '#aed581', '#66bb6a'], len: 50, r0: 3, r1: 9, a: 0.75, rate: 0.9, spread: 8, rise: 16, leaf: true });
     else if (d.trail === 'smoke') { const q = fvP(43.5, -12.5, 46); fvPuffs(ctx, t, q[0], q[1], { n: 6, col: ['#616161', '#757575', '#9e9e9e'], len: 44, r0: 2.5, r1: 8, a: 0.6, rate: 1.2, spread: 5, rise: 20 }); for (const y of [-8, 8]) { const r = fvP(-61, y, 27 + b); fvPuffs(ctx, t + y, r[0], r[1], { n: 6, fire: true, len: o.boost ? 64 : 30, r0: 2.5, r1: o.boost ? 8 : 5, a: 0.95, rate: 2.4, spread: 2.5, rise: 1 }); } }
+    else if (d.trail === 'rockets') { for (const y of [-17, 17]) { const r = fvP(-55, y, (d.type === 'wing' ? 20 : 26) + b); fvPuffs(ctx, t + y, r[0], r[1], { n: 8, fire: true, len: o.boost ? 70 : 38, r0: 3, r1: o.boost ? 9 : 5.5, a: 0.95, rate: 2.4, spread: 2.5, rise: 1 }); } }
     else if (d.trail === 'blocks') { const q = fvP(-36, 6, 22); for (let k = 0; k < 6; k++) { const ph = (t * 1.3 + k / 6) % 1, s = 2 + ph * 4; ctx.globalAlpha = 0.85 * (1 - ph); ctx.fillStyle = ['#8a8a8a', '#8d5a3b', '#6aa84f', '#a8a8a8'][k % 4]; ctx.save(); ctx.translate(q[0] - ph * 40 - (k % 3) * 3, q[1] - ph * 10 + Math.sin(k * 7) * 6 * ph); ctx.rotate(ph * 2 + k); ctx.fillRect(-s / 2, -s / 2, s, s); ctx.restore(); } ctx.globalAlpha = 1; }
     else if (d.trail === 'bubbles') { const q = fvP(-50, 2, 26); fvPuffs(ctx, t, q[0], q[1], { n: 8, col: ['rgba(225,245,254,0.9)', 'rgba(129,212,250,0.9)'], len: 40, r0: 1.5, r1: 4.5, a: 0.85, rate: 1.1, spread: 7, rise: 22 }); }
     else if (d.trail === 'mist') { for (const s of [-1, 1]) { const q = fvP(-30, s * 20, 1); fvPuffs(ctx, t + s, q[0], q[1], { n: 8, col: ['#e1f5fe', '#ffffff', '#b3e5fc'], len: 50, r0: 3, r1: 10, a: 0.6, rate: 1.8 * sp, spread: 9, rise: 3 }); } const q = fvP(-42, 0, 24); fvPuffs(ctx, t, q[0], q[1], { n: 5, col: '#eceff1', len: 34, r0: 2, r1: 6, a: 0.3, rate: 2.4, spread: 10, rise: 0 }); }
     else if (d.type === 'robo') fvPuffs(ctx, t, ex[0], ex[1], { n: 6, col: [d.accent || '#27e6ff', '#e0f7fa'], len: 40, r0: 2, r1: 5, a: 0.7, rate: 2.2, spread: 2, rise: 0 });
     else if (d.type !== 'tub') fvPuffs(ctx, t, ex[0], ex[1], { n: 5, col: '#cfd8dc', len: 30, r0: 1.5, r1: 4.5, a: 0.35, rate: 1.3, rise: 5 });
-    if (o.boost && d.trail !== 'fire' && d.trail !== 'smoke') { const q = fvP(-36, 0, 12); fvPuffs(ctx, t, q[0], q[1], { n: 8, fire: true, len: 55, r0: 3, r1: 8, a: 0.9, rate: 2.6, spread: 4, rise: 1 }); }
+    if (o.boost && d.trail !== 'fire' && d.trail !== 'smoke' && d.trail !== 'rockets') { const q = fvP(-36, 0, 12); fvPuffs(ctx, t, q[0], q[1], { n: 8, fire: true, len: 55, r0: 3, r1: 8, a: 0.9, rate: 2.6, spread: 4, rise: 1 }); }
   }
   ctx.lineJoin = 'round'; fn(K, d, w, b, t);
 }
